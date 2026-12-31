@@ -27,7 +27,6 @@
 ## สำหรับผู้พัฒนา
 
 - โครงสร้างและการคิดคะแนนของโมดูล: [modules/kpi/README.md](modules/kpi/README.md)
-- เฟรมเวิร์ก: [FRAMEWORK_GUIDE.md](FRAMEWORK_GUIDE.md) และ [MODULE_DEVELOPMENT_GUIDE.md](MODULE_DEVELOPMENT_GUIDE.md)
 
 ```bash
 php install/cli-language.php       # คำแปลไทยครบทุกข้อความ
