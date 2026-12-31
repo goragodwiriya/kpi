@@ -1,0 +1,35 @@
+<!-- 360 องศา: แบบประเมินที่ฉันต้องทำ + ความคืบหน้าของทีม + เปิดปิดรอบ (ผู้ดูแล) -->
+<div class="card-groups" data-component="api" data-endpoint="api/kpi/survey/get" data-url-params="true" data-url-params-fields="cycle" data-cache="false">
+  <header>
+    <div>
+      <h1 class="icon-group" data-i18n>{LNG_360 reviews}</h1>
+      <p data-if="has_cycle"><span data-text="state_text"></span><span data-if="until && state == 1"> · <span data-i18n>{LNG_until}</span> <span data-text="until | date"></span></span></p>
+    </div>
+    <div data-if="has_cycle"><label class="kpi-pick"><span data-i18n>{LNG_Cycle}</span> <select data-kpi-param="cycle" data-for="o in options.cycle"><template><option data-attr="value:o.value,selected:o.value == cycle_id" data-text="o.text"></option></template></select></label></div>
+  </header>
+  <div class="content-body">
+    <p class="message icon-info" data-if="has_cycle && !used" data-i18n>{LNG_This cycle scores KPIs only. To use 360 reviews, lower the weight of the KPI part in the cycle settings.}</p>
+    <section class="kpi-box" data-if="can_start">
+      <h3 class="icon-settings" data-i18n>{LNG_Review period}</h3>
+      <p data-if="all > 0"><span data-i18n>{LNG_Sent}</span> <strong data-text="done"></strong> / <span data-text="all"></span></p>
+      <p class="comment" data-i18n>{LNG_The system pairs reviewers from the unit chart: self, supervisor, people with the same supervisor, and team members.}</p>
+      <form class="kpi-inline" data-form="kpiSurveyStart" action="api/kpi/survey/start" method="post" data-ajax-submit="true" autocomplete="off">
+        <div><label for="kpi_until" data-i18n>{LNG_Last day}</label><span class="form-control icon-calendar"><input type="date" id="kpi_until" name="until" data-attr="value:until_default"></span></div>
+        <input type="hidden" name="cycle" data-attr="value:cycle_id">
+        <button type="submit" class="btn btn-success icon-play" data-if="state != 1" data-i18n>{LNG_Open 360 reviews}</button>
+        <button type="submit" class="btn icon-save" data-if="state == 1" data-i18n>{LNG_Change the last day and add missing reviewers}</button>
+      </form>
+      <button type="button" class="btn btn-warning icon-stop" data-if="can_end" data-action="click.prevent:requestApi" data-api-url="api/kpi/survey/end" data-api-method="post" data-attr="data-param-cycle:cycle_id" data-confirm="{LNG_End the reviews now? Reviews not sent yet are left out and the results start to show.}" data-i18n>{LNG_End 360 reviews}</button>
+    </section>
+    <h3 class="icon-write" data-if="mine.length" data-i18n>{LNG_Reviews I give}</h3>
+    <ul class="kpi-list" data-for="row in mine">
+      <template><li data-class="done:row.done"><a data-attr="href:row.url"><span translate="no" data-text="row.name"></span><span class="comment" data-text="row.relation"></span><b><span class="kpi-tag good" data-if="row.done" data-i18n>{LNG_Sent}</span><span class="kpi-tag watch" data-if="!row.done" data-i18n>{LNG_Not sent}</span></b></a></li></template>
+    </ul>
+    <p class="comment" data-if="!mine.length" data-i18n>{LNG_No reviews for you to give now}</p>
+    <h3 class="icon-users" data-if="people.length" data-i18n>{LNG_Reviewers of each person}</h3>
+    <ul class="kpi-list" data-for="row in people">
+      <template><li><a data-attr="href:row.url"><span translate="no"><span data-text="row.name"></span> <small class="comment" data-text="row.unit"></small></span><span class="kpi-bar"><i class="good" data-style="width: {{row.width}}%"></i></span><b><span data-text="row.done"></span>/<span data-text="row.all"></span></b><small><span class="kpi-tag watch" data-if="row.proposed > 0"><span data-i18n>{LNG_Waiting for Approval}</span> <span data-text="row.proposed"></span></span></small></a></li></template>
+    </ul>
+    <p class="comment icon-shield"><span data-i18n>{LNG_Answers from peers and team members never show names, not even to the administrator. A group shows only when enough people answered. Lowest number of people:}</span> <span data-text="anon_min"></span></p>
+  </div>
+</div>

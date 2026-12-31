@@ -1,0 +1,12 @@
+<div class="card-groups" data-component="api" data-endpoint="api/kpi/competency/all" data-cache="false">
+  <header>
+    <div><h1 class="icon-star0" data-i18n>{LNG_Competencies}</h1><p data-i18n>{LNG_What the 360 reviews ask about, each on 5 levels}</p></div>
+    <div><button type="button" class="btn btn-primary icon-new" data-action="click.prevent:requestApi" data-api-url="api/kpi/competency/form" data-api-method="get" data-param-id="0" data-i18n>{LNG_Add competency}</button></div>
+  </header>
+  <div class="content-body">
+    <ul class="kpi-plans" data-for="row in rows"><template><li><strong translate="no" data-text="row.name"></strong> <span class="kpi-tag" data-if="!row.active" data-i18n>{LNG_Off}</span> <span class="comment"><span data-i18n>{LNG_Weight}</span> <span data-text="row.weight"></span></span>
+      <button type="button" class="btn icon-edit" data-action="click.prevent:requestApi" data-api-url="api/kpi/competency/form" data-api-method="get" data-attr="data-param-id:row.id" title="{LNG_Edit}"></button>
+      <button type="button" class="btn icon-delete" data-action="click.prevent:requestApi" data-api-url="api/kpi/competency/remove" data-api-method="post" data-attr="data-param-id:row.id" data-confirm="{LNG_Do you want to delete ?}" title="{LNG_Delete}"></button>
+      <div class="comment" translate="no" data-text="row.definition"></div><div class="comment" data-if="row.expected"><span data-i18n>{LNG_Expected}</span>: <span translate="no" data-text="row.expected"></span></div></li></template></ul>
+  </div>
+</div>

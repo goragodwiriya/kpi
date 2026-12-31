@@ -1,0 +1,21 @@
+<form data-form="kpiDelegate" action="api/kpi/delegate/save" method="post" data-ajax-submit="true" data-load-api="api/kpi/delegate/get" autocomplete="off">
+  <div class="card-groups">
+    <header><div><h1 class="icon-users" data-i18n>{LNG_My stand-in}</h1><p data-i18n>{LNG_While you are away, this person can approve targets and review results for you. 360 reviews are never passed on.}</p></div></header>
+    <div class="content-body">
+      <div data-if="for_me.length"><h3 data-i18n>{LNG_I am standing in for}</h3>
+        <ul class="kpi-plans" data-for="row in for_me"><template><li><strong translate="no" data-text="row.name"></strong> <span class="comment"><span data-text="row.date_from | date"></span> - <span data-text="row.date_to | date"></span></span> <span class="kpi-tag good" data-if="row.active" data-i18n>{LNG_In effect}</span></li></template></ul></div>
+      <div data-if="mine.length"><h3 data-i18n>{LNG_My stand-ins}</h3>
+        <ul class="kpi-plans" data-for="row in mine"><template><li><strong translate="no" data-text="row.name"></strong> <span class="comment"><span data-text="row.date_from | date"></span> - <span data-text="row.date_to | date"></span></span> <span class="kpi-tag good" data-if="row.active" data-i18n>{LNG_In effect}</span>
+          <button type="button" class="btn icon-delete" data-action="click.prevent:requestApi" data-api-url="api/kpi/delegate/cancel" data-api-method="post" data-attr="data-param-id:row.id" data-confirm="{LNG_Cancel this stand-in?}" title="{LNG_Cancel}"></button></li></template></ul></div>
+      <fieldset>
+        <legend data-i18n>{LNG_Set a stand-in}</legend>
+        <div><label for="kpi_d_id" data-i18n>{LNG_Person}</label><span class="form-control icon-user"><select id="kpi_d_id" name="delegate_id" data-options-key="delegate_id" data-attr="value:delegate_id"></select></span></div>
+        <div class="kpi-columns">
+          <div><label for="kpi_d_from" data-i18n>{LNG_First day}</label><span class="form-control icon-calendar"><input type="date" id="kpi_d_from" name="date_from" data-attr="value:date_from"></span></div>
+          <div><label for="kpi_d_to" data-i18n>{LNG_Last day}</label><span class="form-control icon-calendar"><input type="date" id="kpi_d_to" name="date_to" data-attr="value:date_to"></span></div>
+        </div>
+      </fieldset>
+      <fieldset class="submit"><button type="submit" class="btn btn-primary large icon-save" data-i18n>{LNG_Save}</button></fieldset>
+    </div>
+  </div>
+</form>

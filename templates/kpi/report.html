@@ -1,0 +1,32 @@
+<!-- รายงานทุกแบบใช้หน้านี้: คอลัมน์และแถวมาจาก Kpi\Report\Model ชุดเดียวกับไฟล์ Excel และหน้าพิมพ์ -->
+<div class="card-groups" data-component="api" data-endpoint="api/kpi/report/get" data-url-params="true" data-url-params-fields="type,cycle,unit,category" data-cache="false">
+  <header>
+    <div><h1 class="icon-report" data-text="title"></h1><p data-text="question"></p></div>
+    <div data-if="has_cycle">
+      <a class="btn icon-excel" download data-attr="href:xlsx_url">Excel</a>
+      <a class="btn icon-table" download data-attr="href:csv_url">CSV</a>
+      <a class="btn icon-print" target="_blank" data-attr="href:print_url" data-i18n>{LNG_Print}</a>
+      <button type="button" class="btn btn-warning icon-bell" data-if="can_remind" data-action="click.prevent:requestApi" data-api-url="api/kpi/report/remind" data-api-method="post" data-notify-success="true" data-confirm="{LNG_Remind everyone who has work waiting? Each person gets one message a day at most.}" data-i18n>{LNG_Remind}</button>
+    </div>
+  </header>
+  <div class="content-body">
+    <nav class="kpi-tabs" data-for="tab in types"><template><a data-attr="href:tab.url" data-class="active:tab.active" data-text="tab.text"></a></template></nav>
+    <div class="kpi-filters" data-if="has_cycle">
+      <label class="kpi-pick"><span data-i18n>{LNG_Cycle}</span> <select data-kpi-param="cycle" data-for="o in options.cycle"><template><option data-attr="value:o.value,selected:o.value == cycle_id" data-text="o.text"></option></template></select></label>
+      <label class="kpi-pick"><span data-i18n>{LNG_Work unit}</span> <select data-kpi-param="unit" data-for="o in options.unit"><template><option data-attr="value:o.value,selected:o.value == unit" data-text="o.text"></option></template></select></label>
+      <label class="kpi-pick"><span data-i18n>{LNG_Group}</span> <select data-kpi-param="category" data-for="o in options.category"><template><option data-attr="value:o.value,selected:o.value == category" data-text="o.text"></option></template></select></label>
+    </div>
+    <div class="kpi-summary" data-if="cards.length" data-for="card in cards">
+      <template><div><strong class="kpi-score" data-class="card.tone" data-text="card.value == null ? '-' : (card.type == 'percent' ? card.value + '%' : card.value)"></strong><span data-text="card.label"></span></div></template>
+    </div>
+    <div class="tablebody" data-if="has_cycle">
+      <table class="table border fullwidth kpi-report" data-table="kpiReport" data-attr="data:table" data-url-params="false" data-show-caption="false">
+        <thead><tr>
+          <th data-column-group="columns" data-field="{key}" class="kpi-col-{head}" data-cell-class="kpi-col-{head}" data-formatter="formatKpiCell">{label}</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <ul class="comment" data-if="notes.length" data-for="note in notes"><template><li data-text="note"></li></template></ul>
+  </div>
+</div>

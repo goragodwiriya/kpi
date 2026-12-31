@@ -1,0 +1,17 @@
+<div class="card-groups" data-component="api" data-endpoint="api/kpi/cards/tree" data-url-params="true" data-url-params-fields="cycle" data-cache="false">
+  <header>
+    <div>
+      <h1 class="icon-category" data-i18n>{LNG_Goal map}</h1>
+      <p data-i18n>{LNG_Which KPI supports which goal. Scores are not added up from below.}</p>
+    </div>
+    <div><label class="kpi-pick"><span data-i18n>{LNG_Cycle}</span> <select data-kpi-param="cycle" data-for="o in options.cycle"><template><option data-attr="value:o.value,selected:o.value == cycle_id" data-text="o.text"></option></template></select></label></div>
+  </header>
+  <div class="content-body">
+    <p class="comment" data-if="!nodes.length" data-i18n>{LNG_There is nothing to show yet}</p>
+    <ul class="kpi-list tree" data-for="node in nodes">
+      <template>
+        <li data-class="node.depth"><a data-attr="href:node.url"><span translate="no"><span data-text="node.name"></span> <small class="comment" data-text="node.owner_name"></small></span><span class="kpi-bar"><i data-class="node.tone" data-style="width: {{node.width}}%"></i></span><b data-text="node.score == null ? '-' : node.score | number:2"></b><small class="comment"><span class="kpi-tag" data-if="node.status_text" data-text="node.status_text"></span></small></a></li>
+      </template>
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,7 @@
+<form data-form="kpiImport" action="api/kpi/import/results" method="post" data-ajax-submit="true" enctype="multipart/form-data">
+  <p data-i18n>{LNG_1. Download the file. It lists every result you still have to send. 2. Fill in the result columns. 3. Send the file back.}</p>
+  <p><a class="btn icon-excel" download data-attr="href:template_url" data-i18n>{LNG_Download the file}</a></p>
+  <div><label for="kpi_import_file" data-i18n>{LNG_File (.xlsx or .csv)}</label><span class="form-control icon-excel"><input type="file" id="kpi_import_file" name="file" accept=".xlsx,.csv" required></span></div>
+  <input type="hidden" name="cycle" data-attr="value:cycle">
+  <fieldset class="submit"><button type="submit" class="btn btn-success large icon-send" data-i18n>{LNG_Send for review}</button></fieldset>
+</form>

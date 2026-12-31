@@ -1,0 +1,101 @@
+<!-- ใบผลประเมินรายบุคคล -->
+<div class="card-groups" data-component="api" data-endpoint="api/kpi/sheet/get" data-url-params="true" data-url-params-fields="cycle,member" data-cache="false">
+  <header>
+    <div>
+      <h1 class="icon-star1" data-if="has_cycle" translate="no" data-text="name"></h1>
+      <h1 class="icon-star1" data-if="!has_cycle" data-i18n>{LNG_My result}</h1>
+      <p data-if="has_cycle"><span translate="no" data-if="position" data-text="position + ' · '"></span><span translate="no" data-text="unit"></span></p>
+    </div>
+    <div data-if="has_cycle">
+      <label class="kpi-pick"><span data-i18n>{LNG_Cycle}</span> <select data-kpi-param="cycle" data-for="o in options.cycle"><template><option data-attr="value:o.value,selected:o.value == cycle_id" data-text="o.text"></option></template></select></label>
+      <label class="kpi-pick" data-if="has_choice"><span data-i18n>{LNG_Person}</span> <select data-kpi-param="member" data-for="o in options.member"><template><option data-attr="value:o.value,selected:o.value == member" data-text="o.text"></option></template></select></label>
+      <a class="btn icon-print" target="_blank" data-attr="href:print_url" data-i18n>{LNG_Print}</a>
+    </div>
+  </header>
+  <div class="content-body" data-if="!has_cycle"><p class="comment" data-i18n>{LNG_There is nothing to show yet}</p></div>
+  <div class="content-body" data-if="has_cycle">
+    <p class="message icon-info" data-if="!full"><span data-i18n>{LNG_Competencies, the total and the grade show after the results are announced.}</span></p>
+    <p class="comment" data-if="!closed" data-i18n>{LNG_The cycle is still open, so these scores can change}</p>
+    <div class="kpi-summary">
+      <div data-if="full"><strong class="kpi-score" data-class="tone" data-text="final == null ? '-' : final | number:2"></strong><span data-i18n>{LNG_Total score}</span></div>
+      <div data-if="full"><strong translate="no" data-text="grade || '-'"></strong><span data-i18n>{LNG_Grade}</span></div>
+      <div><strong data-text="kpi == null ? '-' : kpi | number:2"></strong><span>KPI (<span data-text="kpi_weight"></span>%)</span></div>
+      <div data-if="full && has_comp"><strong data-text="comp == null ? '-' : comp | number:2"></strong><span><span data-i18n>{LNG_Competency}</span> (<span data-text="comp_weight"></span>%)</span></div>
+      <div data-if="adjust != 0"><strong data-text="(adjust > 0 ? '+' : '') + adjust"></strong><span data-i18n>{LNG_Adjusted}</span></div>
+    </div>
+    <p class="comment" data-if="adjust_reason"><span data-i18n>{LNG_Reason for the adjustment}</span>: <span translate="no" data-text="adjust_reason"></span></p>
+
+    <div class="kpi-notice good" data-if="ack_at"><p class="icon-valid"><span data-i18n>{LNG_Confirmed}</span> <span data-text="ack_at | datetime"></span> <span translate="no" data-text="ack_note"></span></p></div>
+    <form class="kpi-notice" data-if="can_ack" data-form="kpiAck" action="api/kpi/sheet/ack" method="post" data-ajax-submit="true" autocomplete="off">
+      <p data-i18n>{LNG_Confirm that you have seen this result. This does not mean that you agree with it.}</p>
+      <div><label for="kpi_ack_note" data-i18n>{LNG_Note (optional)}</label><span class="form-control icon-comments"><input type="text" id="kpi_ack_note" name="ack_note" maxlength="500"></span></div>
+      <input type="hidden" name="cycle" data-attr="value:cycle"><input type="hidden" name="member" data-attr="value:member">
+      <button type="submit" class="btn btn-success icon-valid" data-i18n>{LNG_I have seen my result}</button>
+    </form>
+
+    <h3 class="icon-stats" data-i18n>{LNG_KPI results}</h3>
+    <p class="comment" data-if="!has_items" data-i18n>{LNG_No KPIs yet}</p>
+    <ul class="kpi-list" data-for="item in items">
+      <template><li><a data-attr="href:item.url"><span translate="no"><span data-text="item.name"></span> <small class="comment" data-text="item.total_text + ' / ' + item.target_text"></small></span><span class="kpi-bar"><i data-class="item.tone" data-style="width: {{item.width}}%"></i></span><b data-text="item.score == null ? '-' : item.score | number:2"></b><small class="comment"><span data-text="item.weight"></span>%</small></a></li></template>
+    </ul>
+
+    <div data-if="has_survey">
+      <h3 class="icon-group" data-i18n>{LNG_Competencies from 360 reviews}</h3>
+      <p class="kpi-groups" data-for="group in groups"><template><span class="kpi-tag"><span data-text="group.name"></span> <span data-text="group.n"></span><span data-if="group.hidden"> · <span data-i18n>{LNG_not shown, too few answers}</span></span></span></template></p>
+      <div class="kpi-comps" data-for="row in survey_rows">
+        <template><section>
+          <header><strong translate="no" data-text="row.name"></strong><span><b class="kpi-score" data-class="row.tone" data-text="row.average == null ? '-' : row.average | number:2"></b><span class="comment" data-if="row.expected != null"> <span data-i18n>{LNG_Expected}</span> <span data-text="row.expected"></span></span></span></header>
+          <ul class="kpi-list" data-for="cell in row.cells"><template><li><span><span data-text="cell.name"></span><span class="kpi-bar"><i data-style="width: {{cell.width}}%"></i></span><b data-text="cell.value == null ? '-' : cell.value | number:2"></b></span></li></template></ul>
+        </section></template>
+      </div>
+      <div data-if="has_comments" class="kpi-comments" data-for="line in comments"><template><div class="kpi-notice"><span class="comment"><span data-text="line.title"></span> · <span data-text="line.from"></span></span><p class="pre-line" translate="no" data-text="line.text"></p></div></template></div>
+    </div>
+
+    <h3 class="icon-comments" data-if="can_comment || comment" data-i18n>{LNG_Comment of the supervisor}</h3>
+    <div class="kpi-notice" data-if="!can_comment && comment"><p class="pre-line" translate="no" data-text="comment"></p><span class="comment" translate="no" data-text="comment_by"></span></div>
+    <form data-if="can_comment" data-form="kpiComment" action="api/kpi/sheet/comment" method="post" data-ajax-submit="true" data-reset="false" autocomplete="off">
+      <div><label for="kpi_comment" data-i18n>{LNG_Strengths, what to improve, and what you agreed}</label><span class="form-control icon-comments"><textarea id="kpi_comment" name="comment" rows="4" maxlength="3000" data-text="comment"></textarea></span></div>
+      <input type="hidden" name="cycle" data-attr="value:cycle"><input type="hidden" name="member" data-attr="value:member">
+      <button type="submit" class="btn btn-primary icon-save" data-i18n>{LNG_Save}</button> <span class="comment" data-i18n>{LNG_The person sees this after the results are announced}</span>
+    </form>
+
+    <form class="kpi-inline" data-if="can_adjust" data-form="kpiAdjust" action="api/kpi/sheet/adjust" method="post" data-ajax-submit="true" data-reset="false" autocomplete="off">
+      <div><label for="kpi_adjust" data-i18n>{LNG_Adjust the score (+ or -)}</label><span class="form-control icon-calculator"><input type="text" inputmode="text" id="kpi_adjust" name="adjust" maxlength="8" data-attr="value:adjust"></span></div>
+      <div class="wide"><label for="kpi_adjust_reason" data-i18n>{LNG_Reason}</label><span class="form-control icon-comments"><input type="text" id="kpi_adjust_reason" name="reason" maxlength="500" data-attr="value:adjust_reason"></span></div>
+      <input type="hidden" name="cycle" data-attr="value:cycle"><input type="hidden" name="member" data-attr="value:member">
+      <button type="submit" class="btn btn-warning icon-save" data-i18n>{LNG_Adjust}</button>
+    </form>
+
+    <h3 class="icon-rocket" data-i18n>{LNG_Development plan}</h3>
+    <p class="comment" data-if="!plans.length" data-i18n>{LNG_No plan yet}</p>
+    <ul class="kpi-plans" data-for="plan in plans">
+      <template><li data-class="done:plan.done"><span translate="no" data-text="plan.topic"></span> <span class="comment" data-text="plan.due | date"></span> <span class="kpi-tag low" data-if="plan.late" data-i18n>{LNG_Overdue}</span><span class="kpi-tag good" data-if="plan.done" data-i18n>{LNG_Done}</span>
+        <button type="button" class="btn icon-valid" data-if="can_plan" data-action="click.prevent:requestApi" data-api-url="api/kpi/item/plandone" data-api-method="post" data-attr="data-param-id:plan.id" title="{LNG_Done / not done}"></button>
+        <button type="button" class="btn icon-delete" data-if="can_plan" data-action="click.prevent:requestApi" data-api-url="api/kpi/item/planremove" data-api-method="post" data-attr="data-param-id:plan.id" data-confirm="{LNG_Do you want to delete ?}" title="{LNG_Delete}"></button></li></template>
+    </ul>
+    <form class="kpi-inline" data-if="can_plan" data-form="kpiDevelop" action="api/kpi/sheet/plan" method="post" data-ajax-submit="true" autocomplete="off">
+      <div class="wide"><label for="kpi_develop_topic" data-i18n>{LNG_What to learn or practise, and how}</label><span class="form-control icon-rocket"><input type="text" id="kpi_develop_topic" name="topic" maxlength="255"></span></div>
+      <div><label for="kpi_develop_due" data-i18n>{LNG_Due}</label><span class="form-control icon-calendar"><input type="date" id="kpi_develop_due" name="due"></span></div>
+      <input type="hidden" name="cycle" data-attr="value:cycle"><input type="hidden" name="member" data-attr="value:member">
+      <button type="submit" class="btn btn-primary icon-new" data-i18n>{LNG_Add}</button>
+    </form>
+
+    <div data-if="has_appeals || can_appeal">
+      <h3 class="icon-forum" data-i18n>{LNG_Appeal}</h3>
+      <div data-for="line in appeals"><template><div class="kpi-notice"><span class="kpi-tag" data-class="line.tone" data-text="line.status_text"></span> <span class="comment" data-text="line.created_at | datetime"></span><p class="pre-line" translate="no" data-text="line.reason"></p><p class="pre-line" translate="no" data-if="line.answer"><b data-text="line.by"></b>: <span data-text="line.answer"></span></p></div></template></div>
+      <details class="kpi-more" data-if="can_appeal"><summary data-i18n>{LNG_I do not agree with this result}</summary>
+        <form data-form="kpiAppeal" action="api/kpi/sheet/appeal" method="post" data-ajax-submit="true" autocomplete="off">
+          <div><label for="kpi_appeal_reason"><span data-i18n>{LNG_What should be looked at again, and why}</span> (<span data-i18n>{LNG_until}</span> <span data-text="appeal_until | date"></span>)</label><span class="form-control icon-comments"><textarea id="kpi_appeal_reason" name="reason" rows="4" maxlength="3000"></textarea></span></div>
+          <input type="hidden" name="cycle" data-attr="value:cycle"><input type="hidden" name="member" data-attr="value:member">
+          <button type="submit" class="btn btn-warning icon-send" data-i18n>{LNG_Send appeal}</button>
+        </form></details>
+      <form class="kpi-notice" data-if="can_answer" data-form="kpiAnswer" action="api/kpi/sheet/answer" method="post" data-ajax-submit="true" autocomplete="off">
+        <p><label><input type="radio" name="decision" value="accept"> <span data-i18n>{LNG_Accept and adjust the score}</span></label> <label><input type="radio" name="decision" value="reject" checked> <span data-i18n>{LNG_Keep the result}</span></label></p>
+        <div class="kpi-columns"><div><label for="kpi_answer_adjust" data-i18n>{LNG_Adjust the score (+ or -)}</label><span class="form-control icon-calculator"><input type="text" id="kpi_answer_adjust" name="adjust" maxlength="8" data-attr="value:adjust"></span></div>
+          <div><label for="kpi_answer" data-i18n>{LNG_Answer}</label><span class="form-control icon-comments"><input type="text" id="kpi_answer" name="answer" maxlength="500"></span></div></div>
+        <input type="hidden" name="cycle" data-attr="value:cycle"><input type="hidden" name="member" data-attr="value:member"><input type="hidden" name="appeal_id" data-attr="value:appeal_id">
+        <button type="submit" class="btn btn-success icon-send" data-i18n>{LNG_Send answer}</button>
+      </form>
+    </div>
+  </div>
+</div>

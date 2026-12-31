@@ -1,0 +1,28 @@
+<div class="card-groups">
+  <header>
+    <div><h1 class="icon-personnel" data-i18n>{LNG_People}</h1><p data-i18n>{LNG_Which unit each member is in, and who supervises them}</p></div>
+    <div><a class="btn icon-office" href="/kpi-units" data-i18n>{LNG_Units and heads}</a></div>
+  </header>
+  <div class="content-body">
+    <details class="kpi-more"><summary data-i18n>{LNG_Set everyone at once with Excel}</summary>
+      <p data-i18n>{LNG_Download the list, fill in the unit such as Sales / Bangkok team, then send the file back. Units that do not exist yet are created. Rows without a unit are skipped.}</p>
+      <form class="kpi-inline" data-form="kpiPeopleImport" action="api/kpi/person/import" method="post" data-ajax-submit="true" enctype="multipart/form-data">
+        <a class="btn icon-excel" download href="export.php?module=kpi&typ=people" data-i18n>{LNG_Download the list}</a>
+        <div><label for="kpi_people_file" data-i18n>{LNG_File (.xlsx or .csv)}</label><span class="form-control icon-excel"><input type="file" id="kpi_people_file" name="file" accept=".xlsx,.csv" required></span></div>
+        <button type="submit" class="btn btn-primary icon-import" data-i18n>{LNG_Import}</button>
+      </form></details>
+    <div class="tablebody">
+      <table class="table border fullwidth" data-table="kpiPeople" data-source="api/kpi/people" data-default-sort="name asc" data-page-size="25" data-search-columns="name,username,unit,position"
+             data-row-actions='{"edit": {"title": "Edit", "className": "btn btn-primary icon-edit", "url": "api/kpi/person/form", "method": "get", "navigate": false, "params": {"id": "{id}"}}}'>
+        <thead><tr>
+          <th data-field="unit_id" data-filter="true" data-type="select" data-show-all="true" data-all-value="" data-hidden="true" data-i18n>{LNG_Work unit}</th>
+          <th data-field="name" data-sort="name" data-formatter="formatKpiText" data-i18n>{LNG_Name}</th>
+          <th data-field="unit" data-sort="unit" data-formatter="formatKpiText" data-i18n>{LNG_Work unit}</th>
+          <th data-field="position" data-sort="position" data-formatter="formatKpiText" data-i18n>{LNG_Position}</th>
+          <th data-field="group" data-formatter="formatKpiText" data-i18n>{LNG_Position group}</th>
+          <th data-field="supervisor" data-formatter="formatKpiText" data-i18n>{LNG_Supervisor}</th>
+        </tr></thead><tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>

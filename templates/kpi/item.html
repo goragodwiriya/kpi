@@ -1,0 +1,96 @@
+<!-- KPI รายตัว -->
+<div class="card-groups" data-component="api" data-endpoint="api/kpi/item/get" data-url-params="true" data-url-params-fields="id" data-cache="false" data-on-load="initKpiItem">
+  <header>
+    <div>
+      <h1 class="icon-stats"><span translate="no" data-text="name"></span></h1>
+      <p><a translate="no" data-attr="href:card_url" data-text="owner_name"></a> · <span translate="no" data-text="cycle_name"></span></p>
+    </div>
+    <div>
+      <a class="btn icon-edit" data-if="can_edit" data-attr="href:edit_url" data-i18n>{LNG_Edit}</a>
+      <button type="button" class="btn icon-ban" data-if="can_skip && !skip" data-action="click.prevent:requestApi" data-api-url="api/kpi/edit/skip" data-api-method="post" data-attr="data-param-id:id" data-confirm="{LNG_Leave this KPI out of the score in this cycle? Its weight is shared by the others after approval.}" data-i18n>{LNG_Do not measure in this cycle}</button>
+      <button type="button" class="btn icon-refresh" data-if="can_skip && skip" data-action="click.prevent:requestApi" data-api-url="api/kpi/edit/skip" data-api-method="post" data-attr="data-param-id:id" data-i18n>{LNG_Measure again}</button>
+    </div>
+  </header>
+  <div class="content-body">
+    <div class="kpi-summary">
+      <div><strong class="kpi-score" data-class="tone" data-text="score == null ? '-' : score | number:2"></strong><span data-i18n>{LNG_Score}</span></div>
+      <div><strong translate="no" data-text="total_text"></strong><span data-i18n>{LNG_Result so far}</span></div>
+      <div><strong translate="no" data-text="target_text"></strong><span data-i18n>{LNG_Target}</span></div>
+      <div><strong data-text="weight + '%'"></strong><span data-i18n>{LNG_Weight}</span></div>
+    </div>
+    <p><span class="kpi-tag" data-if="status_text" data-text="status_text"></span> <span class="kpi-tag" data-if="skip" data-i18n>{LNG_Not measured}</span></p>
+    <div class="kpi-notice" data-if="change_text"><p><span data-i18n>{LNG_Proposed}</span>: <span translate="no" data-text="change_text"></span></p>
+      <button type="button" class="btn icon-undo" data-if="can_discard" data-action="click.prevent:requestApi" data-api-url="api/kpi/edit/discard" data-api-method="post" data-attr="data-param-id:id" data-i18n>{LNG_Discard the changes}</button></div>
+
+    <form class="kpi-send" id="kpi_send" data-if="can_send" data-form="kpiSend" action="api/kpi/item/send" method="post" data-ajax-submit="true" data-reset="false" enctype="multipart/form-data" autocomplete="off">
+      <fieldset>
+        <legend class="icon-send" data-i18n>{LNG_Send a result}</legend>
+        <div class="kpi-columns">
+          <div><label for="kpi_period" data-i18n>{LNG_Period}</label><span class="form-control icon-calendar"><select id="kpi_period" name="period" data-for="o in options.period"><template><option data-attr="value:o.value,selected:o.value == period" data-text="o.text"></option></template></select></span></div>
+          <div data-if="!ratio"><label for="kpi_value"><span data-i18n>{LNG_Result}</span> <span translate="no" data-text="unit_name"></span></label><span class="form-control icon-number"><input type="text" inputmode="decimal" id="kpi_value" name="value" maxlength="20"></span></div>
+          <div data-if="ratio"><label for="kpi_num" data-i18n>{LNG_Achieved}</label><span class="form-control icon-number"><input type="text" inputmode="decimal" id="kpi_num" name="num" maxlength="20"></span></div>
+          <div data-if="ratio"><label for="kpi_den" data-i18n>{LNG_Out of}</label><span class="form-control icon-number"><input type="text" inputmode="decimal" id="kpi_den" name="den" maxlength="20"></span></div>
+        </div>
+        <div><label for="kpi_note" data-i18n>{LNG_Note}</label><span class="form-control icon-comments"><textarea id="kpi_note" name="note" rows="2" maxlength="1000"></textarea></span></div>
+        <div><label for="kpi_files" data-i18n>{LNG_Evidence}</label><span class="form-control icon-clip"><input type="file" id="kpi_files" name="files[]" multiple></span>
+          <div class="comment" data-i18n>{LNG_Documents, spreadsheets or photos, up to 10 MB each}</div></div>
+        <input type="hidden" name="id" data-attr="value:id">
+      </fieldset>
+      <fieldset class="submit"><button type="submit" class="btn btn-success large icon-send" data-i18n>{LNG_Send for review}</button>
+        <span class="comment"><span data-i18n>{LNG_Reviewer}</span>: <span translate="no" data-text="reviewer_name"></span></span></fieldset>
+    </form>
+
+    <div class="kpi-chart" data-if="charts.length" data-for="chart in charts"><template><div data-component="graph" data-type="line" data-height="260" data-attr="data-url:chart.url"></div></template></div>
+
+    <h3 class="icon-calendar" data-i18n>{LNG_Results by period}</h3>
+    <div class="tablebody">
+      <table class="table border fullwidth">
+        <thead><tr><th data-i18n>{LNG_Period}</th><th data-i18n>{LNG_Result}</th><th class="right" data-i18n>{LNG_Score}</th><th data-i18n>{LNG_Status}</th><th data-i18n>{LNG_Evidence and notes}</th><th></th></tr></thead>
+        <tbody data-for="row in periods">
+          <template><tr>
+            <td class="nowrap"><span translate="no" data-text="row.label"></span><div class="comment"><span data-i18n>{LNG_Due}</span> <span data-text="row.due | date"></span></div></td>
+            <td translate="no"><span data-text="row.result"></span><div class="comment" data-if="row.target"><span data-i18n>{LNG_Target}</span> <span data-text="row.target"></span></div></td>
+            <td class="right"><b class="kpi-score" data-class="row.tone" data-text="row.score == null ? '' : row.score | number:2"></b></td>
+            <td><span class="kpi-tag" data-if="row.status_text" data-class="row.status" data-text="row.status_text"></span><div class="comment" translate="no" data-if="row.reviewer" data-text="row.reviewer"></div><div class="kpi-reason" translate="no" data-if="row.reason" data-text="row.reason"></div></td>
+            <td><div translate="no" data-if="row.note" data-text="row.note"></div><div data-for="file in row.files"><template><a class="icon-clip" translate="no" download data-attr="href:file.url" data-text="file.name + ' (' + file.size + ')'"></a></template></div></td>
+            <td class="right"><button type="button" class="btn icon-unlock" data-if="row.can_undo" data-action="click.prevent:requestApi" data-api-url="api/kpi/item/reason" data-api-method="get" data-attr="data-param-id:row.row_id" title="{LNG_Unlock and return}"></button></td>
+          </tr></template>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="icon-tools" data-i18n>{LNG_Improvement plan}</h3>
+    <p class="comment" data-if="!plans.length" data-i18n>{LNG_No plan yet}</p>
+    <ul class="kpi-plans" data-for="plan in plans">
+      <template>
+        <li data-class="done:plan.done"><span translate="no" data-text="plan.topic"></span>
+          <span class="comment"><span translate="no" data-text="plan.owner_name"></span> · <span data-text="plan.due | date"></span></span> <span class="kpi-tag low" data-if="plan.late" data-i18n>{LNG_Overdue}</span><span class="kpi-tag good" data-if="plan.done" data-i18n>{LNG_Done}</span>
+          <button type="button" class="btn icon-valid" data-if="can_plan" data-action="click.prevent:requestApi" data-api-url="api/kpi/item/plandone" data-api-method="post" data-attr="data-param-id:plan.id" title="{LNG_Done / not done}"></button>
+          <button type="button" class="btn icon-delete" data-if="can_plan" data-action="click.prevent:requestApi" data-api-url="api/kpi/item/planremove" data-api-method="post" data-attr="data-param-id:plan.id" data-confirm="{LNG_Do you want to delete ?}" title="{LNG_Delete}"></button></li>
+      </template>
+    </ul>
+    <form class="kpi-inline" data-if="can_plan" data-form="kpiPlan" action="api/kpi/item/plan" method="post" data-ajax-submit="true" autocomplete="off">
+      <div><label for="kpi_plan_topic" data-i18n>{LNG_What will be done}</label><span class="form-control icon-tools"><input type="text" id="kpi_plan_topic" name="topic" maxlength="255"></span></div>
+      <div><label for="kpi_plan_owner" data-i18n>{LNG_Person}</label><span class="form-control icon-user"><select id="kpi_plan_owner" name="owner_id" data-for="o in options.owner_id"><template><option data-attr="value:o.value" data-text="o.text"></option></template></select></span></div>
+      <div><label for="kpi_plan_due" data-i18n>{LNG_Due}</label><span class="form-control icon-calendar"><input type="date" id="kpi_plan_due" name="due"></span></div>
+      <input type="hidden" name="id" data-attr="value:id">
+      <button type="submit" class="btn btn-primary icon-new" data-i18n>{LNG_Add}</button>
+    </form>
+
+    <details class="kpi-more"><summary data-i18n>{LNG_How this KPI is measured}</summary>
+      <dl class="detail-list">
+        <dt data-if="definition" data-i18n>{LNG_Definition}</dt><dd class="pre-line" translate="no" data-if="definition" data-text="definition"></dd>
+        <dt data-i18n>{LNG_Scoring}</dt><dd><span data-text="mode_text"></span> <span class="comment" translate="no" data-if="explain" data-text="explain"></span></dd>
+        <dt data-i18n>{LNG_Several periods}</dt><dd data-text="agg_text"></dd>
+        <dt data-i18n>{LNG_How often}</dt><dd data-text="freq_text"></dd>
+        <dt data-if="source" data-i18n>{LNG_Where the number comes from}</dt><dd translate="no" data-if="source" data-text="source"></dd>
+        <dt data-if="parent_name" data-i18n>{LNG_Supports this goal above}</dt><dd data-if="parent_name"><a translate="no" data-attr="href:parent_url" data-text="parent_name"></a></dd>
+        <dt data-if="resp_name" data-i18n>{LNG_Person responsible}</dt><dd translate="no" data-if="resp_name" data-text="resp_name"></dd>
+        <dt data-if="recorder_name" data-i18n>{LNG_Person who enters the results}</dt><dd translate="no" data-if="recorder_name" data-text="recorder_name"></dd>
+      </dl></details>
+    <details class="kpi-more"><summary data-i18n>{LNG_History}</summary>
+      <ul class="kpi-history" data-for="line in history"><template>
+        <li><span class="comment" data-text="line.created_at | datetime"></span> <strong data-text="line.text"></strong> <span translate="no" data-text="line.name"></span><div class="pre-line" translate="no" data-if="line.detail" data-text="line.detail"></div></li>
+      </template></ul></details>
+  </div>
+</div>

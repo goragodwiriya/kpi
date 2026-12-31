@@ -1,0 +1,8 @@
+<form data-form="kpiReturnResult" action="api/kpi/item/giveback" method="post" data-ajax-submit="true" data-validate="true" autocomplete="off">
+  <div>
+    <label for="kpi_return_result" data-i18n>{LNG_What needs to change}</label>
+    <span class="form-control icon-comments"><textarea id="kpi_return_result" name="reason" rows="3" maxlength="500" required></textarea></span>
+  </div>
+  <input type="hidden" name="id" data-attr="value:id">
+  <fieldset class="submit"><button type="submit" class="btn btn-warning large icon-undo" data-i18n>{LNG_Return}</button></fieldset>
+</form>

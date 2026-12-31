@@ -1,0 +1,72 @@
+<form data-form="kpiCycle" action="api/kpi/cycle/save" method="post" data-ajax-submit="true" data-validate="true" data-reset="false" data-load-api="api/kpi/cycle/get" data-load-query-params="true" autocomplete="off">
+  <div class="card-groups">
+    <header>
+      <div><h1 class="icon-calendar"><span data-if="is_new" data-i18n>{LNG_Add cycle}</span><span data-if="!is_new" translate="no" data-text="name"></span></h1><p data-if="!is_new" data-text="status_text"></p></div>
+      <div><a class="btn icon-arrow-left" href="/kpi-cycles" data-i18n>{LNG_Back}</a></div>
+    </header>
+    <div class="content-body">
+      <section class="kpi-box" data-if="!is_new">
+        <div data-if="can_open"><p data-i18n>{LNG_Set the targets first, then open the cycle so that people can send results.}</p>
+          <button type="button" class="btn btn-success icon-play" data-action="click.prevent:requestApi" data-api-url="api/kpi/cycle/open" data-api-method="post" data-attr="data-param-id:id" data-i18n>{LNG_Open the cycle}</button></div>
+        <div data-if="can_close"><h3 data-i18n>{LNG_Before closing}</h3>
+          <ul class="kpi-list" data-for="line in checklist"><template><li><span><span data-text="line.text"></span><span></span><b data-class="low:line.count > 0,good:line.count == 0" data-text="line.count"></b></span></li></template></ul>
+          <p class="comment" data-i18n>{LNG_Closing locks every score with the rules used. You can still open the cycle again until the results are announced.}</p>
+          <button type="button" class="btn btn-warning icon-lock" data-action="click.prevent:requestApi" data-api-url="api/kpi/cycle/close" data-api-method="post" data-attr="data-param-id:id" data-confirm="{LNG_Close the cycle and lock the scores?}" data-i18n>{LNG_Close the cycle}</button></div>
+        <div data-if="can_announce"><p data-i18n>{LNG_Check the scores and the grade distribution, adjust where needed, then announce. After the announcement, scores change only through an appeal.}</p>
+          <a class="btn icon-report" data-attr="href:'/kpi-report?type=grades&cycle=' + id" data-i18n>{LNG_Grade distribution}</a>
+          <a class="btn icon-list" data-attr="href:'/kpi-report?type=person&cycle=' + id" data-i18n>{LNG_Individual scores}</a>
+          <button type="button" class="btn btn-success icon-ads" data-action="click.prevent:requestApi" data-api-url="api/kpi/cycle/announce" data-api-method="post" data-attr="data-param-id:id" data-confirm="{LNG_Announce the results to everyone? This cannot be undone.}" data-i18n>{LNG_Announce the results}</button>
+          <button type="button" class="btn icon-unlock" data-action="click.prevent:requestApi" data-api-url="api/kpi/cycle/reopen" data-api-method="post" data-attr="data-param-id:id" data-confirm="{LNG_Open the cycle again? Score adjustments are cleared.}" data-i18n>{LNG_Open the cycle again}</button></div>
+        <p data-if="status == 3" class="icon-valid" data-i18n>{LNG_The results were announced}</p>
+      </section>
+      <p class="message icon-lock" data-if="locked" data-i18n>{LNG_The rules of a closed cycle cannot change}</p>
+      <fieldset>
+        <legend data-i18n>{LNG_Cycle}</legend>
+        <div><label for="kpi_c_name" data-i18n>{LNG_Name}</label><span class="form-control icon-edit"><input translate="no" type="text" id="kpi_c_name" name="name" maxlength="100" required data-attr="value:name"></span></div>
+        <div class="kpi-columns">
+          <div><label for="kpi_c_from" data-i18n>{LNG_First day}</label><span class="form-control icon-calendar"><input type="date" id="kpi_c_from" name="date_from" data-attr="value:date_from,disabled:dates_locked"></span></div>
+          <div><label for="kpi_c_to" data-i18n>{LNG_Last day}</label><span class="form-control icon-calendar"><input type="date" id="kpi_c_to" name="date_to" data-attr="value:date_to,disabled:dates_locked"></span></div>
+        </div>
+        <p class="comment" data-if="dates_locked" data-i18n>{LNG_The dates cannot change after KPIs are added}</p>
+        <div class="kpi-columns">
+          <div><label for="kpi_c_freq" data-i18n>{LNG_Send results}</label><span class="form-control icon-refresh"><select id="kpi_c_freq" name="freq" data-options-key="freq" data-attr="value:freq"></select></span></div>
+          <div><label for="kpi_c_due" data-i18n>{LNG_Due after the period ends (days)}</label><span class="form-control icon-clock"><input type="number" id="kpi_c_due" name="due_days" min="0" max="90" data-attr="value:due_days"></span></div>
+        </div>
+        <div data-if="is_new"><label for="kpi_c_copy" data-i18n>{LNG_Copy KPIs from}</label><span class="form-control icon-copy"><select id="kpi_c_copy" name="copy_from" data-options-key="copy_from" data-attr="value:copy_from"></select></span></div>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n>{LNG_Total score}</legend>
+        <div class="kpi-columns">
+          <div><label for="kpi_c_weight" data-i18n>{LNG_Weight of the KPI part (%)}</label><span class="form-control icon-pie"><input type="number" id="kpi_c_weight" name="kpi_weight" min="0" max="100" data-attr="value:kpi_weight"></span>
+            <div class="comment" data-i18n>{LNG_The rest is the competency part from 360 reviews. 100 = KPIs only.}</div></div>
+          <div><label for="kpi_c_cap" data-i18n>{LNG_Highest score of one KPI}</label><span class="form-control icon-up"><input type="number" id="kpi_c_cap" name="cap" min="100" max="200" data-attr="value:cap"></span>
+            <div class="comment" data-i18n>{LNG_Above 100 rewards results beyond the target}</div></div>
+        </div>
+        <div><label for="kpi_c_missing" data-i18n>{LNG_Periods without a result when the cycle closes}</label><span class="form-control icon-question"><select id="kpi_c_missing" name="missing" data-options-key="missing" data-attr="value:missing"></select></span></div>
+        <div><label data-i18n>{LNG_Grades}</label>
+          <div class="kpi-grades"><b data-i18n>{LNG_Grade}</b><b data-i18n>{LNG_From score}</b><b data-i18n>{LNG_Quota (%)}</b></div>
+          <div data-for="grade in grades"><template><div class="kpi-grades"><input translate="no" type="text" maxlength="50" aria-label="{LNG_Grade}" data-attr="name:grade.name_field,value:grade.name"><input type="text" inputmode="decimal" maxlength="6" aria-label="{LNG_From score}" data-attr="name:grade.min_field,value:grade.min"><input type="text" inputmode="decimal" maxlength="5" aria-label="{LNG_Quota (%)}" data-attr="name:grade.quota_field,value:grade.quota"></div></template></div>
+          <div class="comment" id="result_grades" data-i18n>{LNG_Quota is a guide only. The report shows which grade is over it.}</div></div>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n>{LNG_360 reviews}</legend>
+        <div><label data-i18n>{LNG_Weight of each group of reviewers (%)}</label>
+          <div class="kpi-raters" data-for="rater in raters"><template><label><span data-text="rater.text"></span><input type="number" min="0" max="100" data-attr="id:rater.id,name:rater.field,value:rater.value"></label></template></div>
+          <div class="comment" id="result_rater" data-i18n>{LNG_0 for a group = that group is not asked, except self, which is asked but does not count}</div></div>
+        <div><label for="kpi_c_method" data-i18n>{LNG_Turn levels into a score}</label><span class="form-control icon-calculator"><select id="kpi_c_method" name="comp_method" data-options-key="comp_method" data-attr="value:comp_method"></select></span></div>
+        <div class="kpi-columns">
+          <div><label for="kpi_c_peer" data-i18n>{LNG_How peers are chosen}</label><span class="form-control icon-users"><select id="kpi_c_peer" name="peer_mode" data-options-key="peer_mode" data-attr="value:peer_mode"></select></span></div>
+          <div><label for="kpi_c_peer_max" data-i18n>{LNG_Peers per person, at most}</label><span class="form-control icon-number"><input type="number" id="kpi_c_peer_max" name="peer_max" min="1" max="20" data-attr="value:peer_max"></span></div>
+        </div>
+        <div class="kpi-columns">
+          <div><label for="kpi_c_anon" data-i18n>{LNG_People needed before a group shows}</label><span class="form-control icon-shield"><input type="number" id="kpi_c_anon" name="anon_min" min="1" max="10" data-attr="value:anon_min"></span>
+            <div class="comment" data-i18n>{LNG_Below 3 people, others may guess who answered}</div></div>
+          <div><label for="kpi_c_appeal" data-i18n>{LNG_Days to appeal after the announcement}</label><span class="form-control icon-forum"><input type="number" id="kpi_c_appeal" name="appeal_days" min="0" max="90" data-attr="value:appeal_days"></span></div>
+        </div>
+      </fieldset>
+      <input type="hidden" name="id" data-attr="value:id">
+      <fieldset class="submit" data-if="!locked"><button type="submit" class="btn btn-primary large icon-save" data-i18n>{LNG_Save}</button>
+        <button type="button" class="btn btn-danger icon-delete" data-if="!is_new && !dates_locked" data-action="click.prevent:requestApi" data-api-url="api/kpi/cycle/remove" data-api-method="post" data-attr="data-param-id:id" data-confirm="{LNG_Do you want to delete ?}" data-i18n>{LNG_Delete}</button></fieldset>
+    </div>
+  </div>
+</form>

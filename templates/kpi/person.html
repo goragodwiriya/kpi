@@ -1,0 +1,8 @@
+<form data-form="kpiPerson" action="api/kpi/person/save" method="post" data-ajax-submit="true" autocomplete="off">
+  <div><label for="kpi_p_unit" data-i18n>{LNG_Work unit}</label><span class="form-control icon-office"><select id="kpi_p_unit" name="unit_id" data-options-key="unit_id" data-attr="value:unit_id"></select></span></div>
+  <div><label for="kpi_p_position" data-i18n>{LNG_Position}</label><span class="form-control icon-personnel"><input translate="no" type="text" id="kpi_p_position" name="position" maxlength="100" data-attr="value:position"></span></div>
+  <div><label for="kpi_p_group" data-i18n>{LNG_Position group}</label><span class="form-control icon-group"><select id="kpi_p_group" name="group_id" data-options-key="group_id" data-attr="value:group_id"></select></span></div>
+  <div><label for="kpi_p_boss" data-i18n>{LNG_Supervisor}</label><span class="form-control icon-user"><select id="kpi_p_boss" name="supervisor_id" data-options-key="supervisor_id" data-attr="value:supervisor_id"></select></span><div class="comment" data-i18n>{LNG_Choose only when it is not the head of the unit}</div></div>
+  <input type="hidden" name="id" data-attr="value:id">
+  <fieldset class="submit"><button type="submit" class="btn btn-primary large icon-save" data-i18n>{LNG_Save}</button></fieldset>
+</form>

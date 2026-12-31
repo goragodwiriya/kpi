@@ -1,0 +1,181 @@
+/* modules/kpi/styles.css — สไตล์เฉพาะโมดูล (prefix kpi-) ใช้ตัวแปรสีของธีม จึงตามโหมดมืดเอง */
+
+/* สีคะแนน: ถึงเป้า / ต้องจับตา / ต่ำกว่าเป้า — มีตัวเลขกำกับเสมอ สีไม่ใช่ข้อมูลอย่างเดียว */
+.kpi-score,
+.kpi-summary strong,
+.kpi-list b {
+  font-variant-numeric: tabular-nums;
+}
+.kpi-score.good, .kpi-summary .good, .kpi-big .good, .kpi-list b.good, .kpi-unit-line .good { color: color-mix(in srgb, var(--color-success) 75%, var(--color-text)); }
+.kpi-score.watch, .kpi-summary .watch, .kpi-big .watch, .kpi-unit-line .watch { color: color-mix(in srgb, var(--color-warning) 70%, var(--color-text)); }
+.kpi-score.low, .kpi-summary .low, .kpi-big .low, .kpi-list b.low, .kpi-unit-line .low, .kpi-reason { color: color-mix(in srgb, var(--color-error) 80%, var(--color-text)); }
+
+/* ข้อความรองในรายการและการ์ด (ข้อความช่วยใต้ช่องกรอกใช้สีของธีมตามเดิม) */
+.kpi-list .comment, .kpi-tasks .comment, .kpi-plans .comment, .kpi-history .comment, .kpi-box .comment, .kpi-big .comment, .kpi-advice.comment, .kpi-items .comment, .kpi-comps .comment, .kpi-comments .comment, td .comment, p.comment[data-if], p.comment.icon-shield { color: var(--color-text-muted); }
+
+/* แถบคะแนน */
+.kpi-bar {
+  display: block;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--color-surface-dark);
+  overflow: hidden;
+}
+.kpi-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary);
+}
+.kpi-bar i.good { background: var(--color-success); }
+.kpi-bar i.watch { background: var(--color-warning); }
+.kpi-bar i.low { background: var(--color-error); }
+
+/* ป้ายสถานะ */
+.kpi-tag {
+  display: inline-block;
+  padding: 0.05em 0.6em;
+  border-radius: 999px;
+  font-size: 0.85em;
+  background: var(--color-surface-dark);
+  color: var(--color-text);
+  white-space: nowrap;
+}
+.kpi-tag.good, .kpi-tag.passed, .kpi-tag.c1 { background: color-mix(in srgb, var(--color-success) 20%, transparent); }
+.kpi-tag.watch, .kpi-tag.waiting, .kpi-tag.pending, .kpi-tag.c2 { background: color-mix(in srgb, var(--color-warning) 25%, transparent); }
+.kpi-tag.low, .kpi-tag.returned { background: color-mix(in srgb, var(--color-error) 18%, transparent); }
+.kpi-tag.c3 { background: color-mix(in srgb, var(--color-primary) 18%, transparent); }
+
+/* ตัวเลขสรุปหัวหน้า */
+.kpi-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin: 0.5rem 0 1rem;
+}
+.kpi-summary > div { display: flex; flex-direction: column; min-width: 6rem; }
+.kpi-summary strong { font-size: 1.35rem; font-weight: 600; line-height: 1.3; }
+.kpi-summary span { color: var(--color-text-muted); font-size: 0.9em; }
+
+/* รายการแบบแถว: ชื่อ | แถบ | คะแนน | ป้าย */
+.kpi-list, .kpi-tasks, .kpi-plans, .kpi-history, .kpi-advice { list-style: none; margin: 0 0 1rem; padding: 0; }
+.kpi-list li > a,
+.kpi-list li > span {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(4rem, 9rem) minmax(4rem, auto) auto;
+  gap: 0.15rem 1rem;
+  align-items: center;
+  padding: 0.55rem 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.kpi-list li > a:hover { background: var(--color-surface-hover); }
+.kpi-list b { text-align: right; font-weight: 600; }
+.kpi-list small.comment { font-size: 0.85em; }
+.kpi-list.cards li > a { grid-template-columns: minmax(0, 1fr) minmax(4rem, 9rem) 4rem minmax(9rem, auto); }
+.kpi-list.cards .unit > a { font-weight: 600; }
+.kpi-list.kpi-depth1, .kpi-list li.kpi-depth1, .kpi-plans li.kpi-depth1 { margin-left: 1.25rem; }
+.kpi-list.kpi-depth2, .kpi-list li.kpi-depth2, .kpi-plans li.kpi-depth2 { margin-left: 2.5rem; }
+.kpi-list.kpi-depth3, .kpi-list li.kpi-depth3, .kpi-plans li.kpi-depth3 { margin-left: 3.75rem; }
+.kpi-list.kpi-depth4, .kpi-list li.kpi-depth4, .kpi-plans li.kpi-depth4 { margin-left: 5rem; }
+.kpi-list.cards { margin-bottom: 0; }
+
+/* หน้าแรก */
+.kpi-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.5rem 1.5rem; }
+.kpi-box { padding: 1rem 1.25rem; border: 1px solid var(--color-border); border-radius: var(--border-radius-lg, 10px); margin-bottom: 1rem; }
+.kpi-box > h3 { margin-bottom: 0.5rem; }
+.kpi-tasks a { display: flex; flex-direction: column; padding: 0.6rem 0.75rem; border-left: 4px solid var(--color-primary); background: var(--color-surface-light); margin-bottom: 0.5rem; color: var(--color-text); text-decoration: none; }
+.kpi-tasks a:hover { background: var(--color-surface-hover); }
+.kpi-tasks .late a { border-left-color: var(--color-error); }
+.kpi-tasks a span { color: var(--color-text-muted); font-size: 0.9em; }
+.kpi-big { display: flex; align-items: baseline; gap: 0.75rem; text-decoration: none; margin-bottom: 0.5rem; }
+.kpi-big strong { font-size: 2.5rem; font-weight: 600; line-height: 1.2; }
+.kpi-unit-line { margin-top: 0.75rem; }
+.kpi-presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; margin: 1rem 0; }
+.kpi-preset { display: flex; flex-direction: column; gap: 0.35rem; text-align: left; padding: 1rem 1.25rem; border: 1px solid var(--color-border); border-radius: var(--border-radius-lg, 10px); background: var(--color-surface-light); color: var(--color-text); font: inherit; cursor: pointer; }
+.kpi-preset:hover, .kpi-preset:focus-visible { border-color: var(--color-primary); }
+.kpi-preset strong { font-size: 1.1em; font-weight: 600; }
+.kpi-preset span { color: var(--color-text-muted); font-size: 0.9em; }
+
+/* ข้อความที่ต้องทำต่อ */
+.kpi-notice { padding: 0.75rem 1rem; border-left: 4px solid var(--color-primary); background: var(--color-surface-light); margin-bottom: 1rem; }
+.kpi-notice.low { border-left-color: var(--color-error); }
+.kpi-notice.good { border-left-color: var(--color-success); }
+.kpi-notice > p { margin: 0 0 0.5rem; }
+.kpi-notice > p:last-child { margin-bottom: 0; }
+.kpi-notice ul { margin: 0; }
+.kpi-change { font-size: 0.9em; color: var(--color-text-muted); }
+.kpi-items td { vertical-align: top; }
+
+/* ตัวเลือกบนหัวหน้าและตัวกรอง */
+.kpi-pick { display: inline-flex; align-items: center; gap: 0.4rem; }
+.kpi-pick select { max-width: 14rem; padding: 0.4rem 0.6rem; border: 1px solid var(--color-border); border-radius: var(--border-radius-md, 6px); background: var(--color-background); color: var(--color-text); font: inherit; }
+.kpi-filters { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin: 1rem 0; }
+.kpi-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+.kpi-tabs a { padding: 0.35rem 0.9rem; border-radius: 999px; border: 1px solid var(--color-border); color: var(--color-text); text-decoration: none; }
+.kpi-tabs a:hover { background: var(--color-surface-hover); }
+.kpi-tabs a.active { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-text); }
+
+/* ฟอร์ม */
+.kpi-inline { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; margin: 0.75rem 0 1.25rem; }
+.kpi-inline > div { flex: 0 1 13rem; margin: 0; }
+.kpi-inline > div.wide, .kpi-inline > div:first-of-type { flex: 1 1 16rem; }
+.kpi-inline input[type="hidden"] { display: none; }
+.kpi-more { margin: 1rem 0; border-top: 1px solid var(--color-border); padding-top: 0.75rem; }
+.kpi-more > summary { cursor: pointer; font-weight: 600; margin-bottom: 0.75rem; }
+.kpi-more > summary::before { content: '▸'; display: inline-block; width: 1.2em; }
+.kpi-more[open] > summary::before { content: '▾'; }
+.kpi-try { max-width: 34rem; }
+.kpi-try .kpi-list { margin-top: 0.5rem; }
+.kpi-periods, .kpi-raters { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.6rem; }
+.kpi-periods label, .kpi-raters label { display: flex; flex-direction: column; font-size: 0.9em; }
+.kpi-periods[hidden], [data-kpi-mode][hidden] { display: none !important; }
+.kpi-periods input, .kpi-raters input, .kpi-raters select, .kpi-grades input, .kpi-level-texts input { padding: 0.4rem 0.6rem; border: 1px solid var(--color-border); border-radius: var(--border-radius-md, 6px); background: var(--color-background); color: var(--color-text); font: inherit; width: 100%; }
+.kpi-grades { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0.5rem; max-width: 34rem; margin-bottom: 0.4rem; }
+.kpi-grades b { font-weight: 500; font-size: 0.9em; }
+.kpi-level-texts label { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.4rem; }
+.kpi-chart { margin: 1rem 0; }
+
+/* ผลที่รอตรวจ */
+.kpi-reviews .kpi-box header { display: flex; flex-direction: row; justify-content: space-between; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0; }
+.kpi-reviews .kpi-box header a { font-weight: 600; }
+.kpi-reviews footer { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.75rem; }
+
+/* แผน รายชื่อ คลัง */
+.kpi-plans li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; padding: 0.4rem 0.25rem; border-bottom: 1px solid var(--color-border); min-height: 2.75rem; }
+.kpi-plans li > .btn { order: 1; }
+.kpi-plans li > :not(.btn):not(div) + .btn, .kpi-plans li > template + .btn { margin-left: auto; }
+.kpi-plans li > div { order: 2; flex-basis: 100%; }
+.kpi-plans li.done > span:first-child { text-decoration: line-through; color: var(--color-text-muted); }
+.kpi-history li { padding: 0.35rem 0; border-bottom: 1px solid var(--color-border); }
+
+/* แบบประเมิน 360 */
+.kpi-rate legend { font-weight: 600; }
+.kpi-levels { display: grid; gap: 0.35rem; }
+.kpi-levels label, .kpi-skip { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.55rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--border-radius-md, 6px); cursor: pointer; }
+.kpi-levels label:hover, .kpi-skip:hover { background: var(--color-surface-hover); }
+.kpi-levels label:has(input:checked), .kpi-skip:has(input:checked) { border-color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 10%, transparent); }
+.kpi-skip { margin-top: 0.35rem; color: var(--color-text-muted); }
+.kpi-comps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0.5rem 2rem; }
+.card-groups .kpi-comps header { display: flex; flex-direction: row; justify-content: space-between; align-items: baseline; margin: 0; }
+.kpi-comps .kpi-list { margin-bottom: 0.75rem; }
+.kpi-comps .kpi-list li > span { padding: 0.25rem 0; border: 0; grid-template-columns: minmax(0, 1fr) 8rem 3rem; font-size: 0.92em; }
+
+/* รายงาน */
+.kpi-report .kpi-col-score, .kpi-report .kpi-col-number, .kpi-report .kpi-col-percent { text-align: right; font-variant-numeric: tabular-nums; }
+.kpi-report .kpi-total { font-weight: 600; background: var(--color-surface-light); }
+
+@media (max-width: 640px) {
+  .kpi-list li > a, .kpi-list.cards li > a { grid-template-columns: minmax(0, 1fr) 3.5rem auto; }
+  .kpi-list li > a > :last-child:nth-child(4) { grid-column: 1 / -1; }
+  .kpi-list.kpi-depth1, .kpi-list li.kpi-depth1, .kpi-plans li.kpi-depth1 { margin-left: 0.75rem; }
+  .kpi-list.kpi-depth2, .kpi-list li.kpi-depth2, .kpi-plans li.kpi-depth2 { margin-left: 1.5rem; }
+  .kpi-list.kpi-depth3, .kpi-list li.kpi-depth3, .kpi-plans li.kpi-depth3 { margin-left: 2.25rem; }
+  .kpi-list.kpi-depth4, .kpi-list li.kpi-depth4, .kpi-plans li.kpi-depth4 { margin-left: 3rem; }
+  .kpi-inline > div { flex-basis: 100%; }
+}
+
+/* กราฟ: ตัวเลขแกนซ้ายที่ยาว (หลักแสนขึ้นไป) ต้องไม่ถูกตัดหัว */
+.kpi-chart { padding-left: 2.5rem; }
+.kpi-chart svg { overflow: visible; }

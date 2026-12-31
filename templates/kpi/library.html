@@ -1,0 +1,12 @@
+<div class="card-groups" data-component="api" data-endpoint="api/kpi/library/all" data-cache="false">
+  <header>
+    <div><h1 class="icon-book" data-i18n>{LNG_KPI library}</h1><p data-i18n>{LNG_Examples people can start from. Changes here do not touch KPIs already set.}</p></div>
+    <div><button type="button" class="btn btn-primary icon-new" data-action="click.prevent:requestApi" data-api-url="api/kpi/library/form" data-api-method="get" data-param-id="0" data-i18n>{LNG_Add KPI}</button></div>
+  </header>
+  <div class="content-body">
+    <ul class="kpi-plans" data-for="row in rows"><template><li><strong translate="no" data-text="row.name"></strong> <span class="kpi-tag" translate="no" data-if="row.field" data-text="row.field"></span> <span class="comment"><span translate="no" data-text="row.unit_name"></span> · <span data-text="row.mode"></span> · <span data-text="row.agg"></span></span>
+      <button type="button" class="btn icon-edit" data-action="click.prevent:requestApi" data-api-url="api/kpi/library/form" data-api-method="get" data-attr="data-param-id:row.id" title="{LNG_Edit}"></button>
+      <button type="button" class="btn icon-delete" data-action="click.prevent:requestApi" data-api-url="api/kpi/library/remove" data-api-method="post" data-attr="data-param-id:row.id" data-confirm="{LNG_Do you want to delete ?}" title="{LNG_Delete}"></button>
+      <div class="comment" translate="no" data-text="row.definition"></div></li></template></ul>
+  </div>
+</div>
