@@ -1,12 +1,17 @@
 /**
  * Topbar Component
  * Top header bar with user profile
+ *
+ * data-component="menu-layout" ใช้รูปแบบเมนูจากหน้าตั้งค่าธีม (menu_layout: side, top, full)
+ * หน้าตาของแต่ละแบบอยู่ท้าย Now/css/menu.css · แบบ full แถบนี้กลายเป็นแถวโปรไฟล์ล่างสุดของเมนูข้าง
  */
 Now.getManager('component').define('topbar', {
   template:
     `<header class="topbar">
       <div data-component="api" data-endpoint="api/index/auth/me" data-refresh-event="form:submitted,table:action,auth:restored">
+        <span data-component="menu-layout" hidden></span>
         <div class="topbar-left">
+          <a href="/" class="logo logo-tint topbar-logo" data-style="backgroundImage:url({{data.logo}})"></a>
           <h1 data-text="data.web_title">Nowjs</h1>
           <p data-text="data.web_description">Admin Framework</p>
         </div>
@@ -42,6 +47,9 @@ Now.getManager('component').define('topbar', {
             </span>
           </button>
         </div>
+
+        <!-- เมนูใต้แถบบน แสดงเมื่อเลือกเมนูบน · data-more = เมนูที่รับรายการที่ไม่พอความกว้าง -->
+        <nav class="topmenu topbar-menu" data-component="menu" data-source="data.menus" data-more="More"></nav>
       </div>
     </header>`
 });
