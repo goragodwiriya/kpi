@@ -564,10 +564,14 @@ class ElementFactory {
       };
     }
 
+    const nameBefore = element.getAttribute('name');
     if (typeof this.setupElement === 'function') {
       this.setupElement(instance);
     }
     this.setupProperties(instance);
+    // A factory that submits through hidden inputs renames the one that is typed in
+    // (tags: `city` becomes `city_text`). The name of the definition must not undo it.
+    const renamed = element.getAttribute('name') !== nameBefore;
 
     // wrapper, label, comment and container are instructions for building the
     // field (a tag name, a text). The built nodes already sit on the element
@@ -575,6 +579,7 @@ class ElementFactory {
     // where code expects a node (element.wrapper.querySelector threw).
     const structuralProps = ['classList', 'wrapper', 'label', 'comment', 'container'];
     Object.keys(config).forEach(prop => {
+      if (prop === 'name' && renamed) return;
       if (!structuralProps.includes(prop) && config[prop] !== undefined && !Utils.object.isObject(config[prop])) {
         if (this.extendedProperties.includes(prop)) {
           instance[prop] = config[prop];

@@ -19,12 +19,17 @@ class EmbeddedRangeSlider {
     if (_fc) _fc.classList.add('form-control-range');
 
     // Parse configuration
-    this.min = parseFloat(this._original.getAttribute('min')) || 0;
-    this.max = parseFloat(this._original.getAttribute('max')) || 100;
+    const limit = (name, fallback) => {
+      const value = parseFloat(this._original.getAttribute(name));
+      return Number.isNaN(value) ? fallback : value;
+    };
+    this.min = limit('min', 0);
+    this.max = limit('max', 100);
     this.step = parseFloat(this._original.getAttribute('step')) || this._calculateStep();
     this.isDualRange = this._original.hasAttribute('range') || this._original.hasAttribute('data-range');
     this.showLabels = this._original.hasAttribute('data-show-labels');
     this.showTooltips = this._original.hasAttribute('data-show-tooltips');
+    this.showValue = this._original.getAttribute('data-show-value') !== 'false';
     this.prefix = this._original.getAttribute('data-prefix') || '';
     this.suffix = this._original.getAttribute('data-suffix') || '';
 
@@ -147,7 +152,7 @@ class EmbeddedRangeSlider {
     // Create value display
     this.valueDisplay = document.createElement('div');
     this.valueDisplay.className = 'range-value-display';
-    this.wrapper.appendChild(this.valueDisplay);
+    if (this.showValue) this.wrapper.appendChild(this.valueDisplay);
   }
 
   _setupEventListeners() {
@@ -716,7 +721,20 @@ class RangeElementFactory extends ElementFactory {
    * @returns {void}
    */
   static setupElement(instance) {
-    const {element} = instance;
+    const {element, config} = instance;
+
+    // The slider reads the attributes of the element. One made from a definition
+    // (create) has none yet, and lost a value above the native maximum of 100.
+    ['min', 'max', 'step'].forEach(name => {
+      const value = config[name];
+      if (value !== undefined && value !== null && value !== '' && !element.hasAttribute(name)) {
+        element.setAttribute(name, value);
+      }
+    });
+    if (element.type === 'range' && element.hasAttribute('value')) {
+      element.value = element.getAttribute('value');
+    }
+    if (config.showValue === false) element.dataset.showValue = 'false';
 
     try {
       const rangeSlider = new EmbeddedRangeSlider(element);

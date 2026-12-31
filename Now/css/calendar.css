@@ -469,13 +469,28 @@
   color: #6b7280;
   padding: 0 2px;
 }
+.time-clear {
+  margin-left: 12px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #6b7280;
+  font-size: 14px;
+  cursor: pointer;
+}
+.time-clear:hover,
+.time-clear:focus-visible {
+  color: #dc2626;
+}
 /* Dark theme for time picker */
 [data-theme="dark"] .time-picker-section,
 [data-theme="dark"] .quick-actions {
   background: #1f2937;
   border-color: #374151;
 }
-[data-theme="dark"] .time-label {
+[data-theme="dark"] .time-label,
+[data-theme="dark"] .time-clear {
   color: #9ca3af;
 }
 [data-theme="dark"] .time-input {

@@ -75,6 +75,11 @@ const FormBuilderManager = {
       html: 'TextElementFactory',
       search: 'SearchElementFactory',
       range: 'RangeElementFactory'
+    },
+    // Fields whose <input type> differs from the type kept in the schema
+    inputTypes: {
+      datetime: 'datetime-local',
+      tags: 'text'
     }
   },
 
@@ -163,6 +168,8 @@ const FormBuilderManager = {
     // Normalize type to ensure we hit the manual creators for checkbox/radio
     const normalizedType = (type || '').toString().toLowerCase();
 
+    config = this._fieldOptions(config);
+
     if (normalizedType === 'checkbox') {
       return this.createCheckbox(config, options);
     } else if (normalizedType === 'radio') {
@@ -199,13 +206,35 @@ const FormBuilderManager = {
       wrapper: config.wrapper !== undefined ? config.wrapper : 'div',
       ...config
     };
+    this._applyInputOptions(type, fieldConfig, options);
 
     // Create field using appropriate ElementFactory
     const fieldInstance = window[factoryClass].create(fieldConfig);
 
+    this._applyInputAttributes(type, fieldInstance.element, fieldConfig);
+
+    // Options read from an endpoint, on the form in use only: the canvas shows the design
+    if (options.clean && fieldConfig.dataSource && (type === 'select' || type === 'multiselect')) {
+      this._loadDataSource(type, fieldInstance, fieldConfig.dataSource);
+    }
+
+    // Date and date & time: the date format chosen in the builder is how the
+    // picker shows the value; what is submitted stays ISO
+    if (fieldInstance.gdatetime && config.format) {
+      const dateFormat = String(config.format).split(' ')[0];
+      if (dateFormat && fieldInstance.gdatetime.displayFormat !== dateFormat) {
+        fieldInstance.gdatetime.displayFormat = dateFormat;
+        const current = fieldInstance.element?.value;
+        if (current) fieldInstance.gdatetime.setValue(current);
+      }
+    }
+
     // Get the wrapper element (for display in FormBuilder)
     // Priority: wrapper (div/label) > container > element
-    const wrapperElement = fieldInstance.wrapper || fieldInstance.container || fieldInstance.element;
+    // The range factory answers with the slider it drew; the field around it has the
+    // label and the input that is submitted.
+    const wrapperElement = (type === 'range' && fieldInstance.container?.parentElement) ||
+      fieldInstance.wrapper || fieldInstance.container || fieldInstance.element;
     const inputElement = fieldInstance.element;
 
     // Check if we got a valid element
@@ -219,6 +248,11 @@ const FormBuilderManager = {
     wrapperElement._fbInstance = fieldInstance;
     // Element carrying the icon-*/form-control class (see ElementFactory.createWrapper)
     wrapperElement._fbIconContainer = fieldInstance.container || wrapperElement;
+
+    // The maximum number of choices is checked by the factory: the form finds it here
+    if (options.clean && type === 'multiselect' && window.ElementManager?.state?.elementIndex) {
+      window.ElementManager.state.elementIndex.set(inputElement, fieldInstance);
+    }
 
     // Clean/runtime mode: the factory's create() already fully initialised this
     // element (options, placeholder, picker, ...). Mark it so a later
@@ -249,6 +283,170 @@ const FormBuilderManager = {
   },
 
   /**
+   * The options of a schema field as one flat object.
+   *
+   * The property panel used to keep an option the field did not start with
+   * (pattern, minDate, maxTags...) under `field.config`, where neither the form
+   * nor the server looked for it. Schemas saved that way are still out there, so
+   * those options are read as if they were on the field; the field's own win.
+   *
+   * @param {Object} field - Field of a schema.
+   * @returns {Object} - The field itself when it has nothing nested, else a flat copy.
+   */
+  _fieldOptions(field) {
+    const nested = field?.config;
+    if (!nested || typeof nested !== 'object' || Array.isArray(nested)) return field;
+
+    const flat = {...field};
+    delete flat.config;
+    Object.entries(nested).forEach(([name, value]) => {
+      if (flat[name] === undefined) flat[name] = value;
+    });
+    return flat;
+  },
+
+  /**
+   * Translate the options of a schema field into the ones its input reads.
+   *
+   * The schema keeps the names of the builder (`type: 'datetime'`, `minDate`,
+   * `allowCustom`); the element factories read `type: 'datetime-local'`, `min`
+   * and `allowNew`. "Default to Today" fills the runtime form only, so the
+   * canvas never stores the day the form was designed.
+   *
+   * @param {string} type - Field type kept in the schema.
+   * @param {Object} fieldConfig - Copy of the field handed to the factory; changed in place.
+   * @param {Object} [options={}] - `clean` is true when the form is rendered for use.
+   * @returns {void}
+   */
+  _applyInputOptions(type, fieldConfig, options = {}) {
+    if (this.config.inputTypes[type]) {
+      fieldConfig.type = this.config.inputTypes[type];
+    }
+
+    const limits = {
+      date: ['minDate', 'maxDate'],
+      datetime: ['minDateTime', 'maxDateTime'],
+      time: ['minTime', 'maxTime']
+    }[type];
+    if (limits) {
+      if (fieldConfig[limits[0]]) fieldConfig.min = fieldConfig[limits[0]];
+      if (fieldConfig[limits[1]]) fieldConfig.max = fieldConfig[limits[1]];
+    }
+
+    if (type === 'date' && options.clean && fieldConfig.defaultToday && !fieldConfig.value) {
+      const now = new Date();
+      const pad = number => String(number).padStart(2, '0');
+      fieldConfig.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    }
+
+    if (type === 'tags') {
+      if (fieldConfig.allowCustom === false) fieldConfig.allowNew = false;
+      const suggestions = this._optionList(fieldConfig.suggestions);
+      if (suggestions.length > 0) {
+        fieldConfig.autocomplete = {enabled: true, source: suggestions, minLength: 1, maxResults: 50, delay: 100};
+      }
+    }
+
+    if (type === 'file') {
+      const accept = this._acceptList(fieldConfig.allowedTypes);
+      if (accept) fieldConfig.accept = accept;
+      fieldConfig.maxFileSize = Number(fieldConfig.maxFileSize) || undefined;
+      if (!fieldConfig.maxFileSize) delete fieldConfig.maxFileSize;
+      fieldConfig.multiple = !!fieldConfig.multiple;
+    }
+
+    if (type === 'number' && fieldConfig.precision === undefined && fieldConfig.step) {
+      // The decimals of the step are the decimals the field takes
+      fieldConfig.precision = (String(fieldConfig.step).split('.')[1] || '').length;
+    }
+  },
+
+  /**
+   * Put the plain HTML attributes of a field on its input.
+   *
+   * The factories read these from an element that is already in the page
+   * (`enhance`); an input they create themselves starts without them.
+   *
+   * @param {string} type - Field type kept in the schema.
+   * @param {HTMLElement} input - The input the factory created.
+   * @param {Object} fieldConfig - Options of the field, see _applyInputOptions.
+   * @returns {void}
+   */
+  _applyInputAttributes(type, input, fieldConfig) {
+    if (!input || typeof input.setAttribute !== 'function') return;
+
+    const attributes = {
+      minLength: 'minlength',
+      maxLength: 'maxlength',
+      pattern: 'pattern',
+      rows: 'rows'
+    };
+    Object.entries(attributes).forEach(([option, attribute]) => {
+      const value = fieldConfig[option];
+      if (value !== undefined && value !== null && value !== '' && value !== false) {
+        input.setAttribute(attribute, value);
+      }
+    });
+    if (fieldConfig.readonly) input.readOnly = true;
+    if (fieldConfig.disabled) input.disabled = true;
+  },
+
+  /**
+   * A list option (suggestions) as a list, whatever the property panel kept:
+   * a list, or the text of a single entry.
+   *
+   * @param {*} value
+   * @returns {Array}
+   */
+  _optionList(value) {
+    if (Array.isArray(value)) return value;
+    const text = typeof value === 'string' ? value.trim() : '';
+    return text === '' ? [] : text.split(',').map(item => item.trim()).filter(Boolean);
+  },
+
+  /**
+   * The allowed types of a file field as the `accept` of its input. MIME types
+   * (`image/*`) stay as they are, extensions (`pdf`, `.pdf`) get their dot.
+   *
+   * @param {*} types - Kept by the property panel as a list or as one entry.
+   * @returns {string} - '' when every type of the file input is allowed.
+   */
+  _acceptList(types) {
+    return this._optionList(types)
+      .map(item => String(item).trim().toLowerCase())
+      .filter(Boolean)
+      .map(item => item.includes('/') || item.startsWith('.') ? item : `.${item.replace(/^\*?\.?/, '')}`)
+      .join(',');
+  },
+
+  /**
+   * Fill a select with the options of an endpoint: `{data: [{value, text}]}`,
+   * the address typed in "Data Source".
+   *
+   * @param {string} type - 'select' or 'multiselect'.
+   * @param {Object} instance - Element instance the factory returned.
+   * @param {string} url
+   * @returns {Promise<void>}
+   */
+  async _loadDataSource(type, instance, url) {
+    const disabled = instance.element.disabled;
+    if (type === 'select') {
+      await window.SelectElementFactory.loadOptions(instance, url);
+      // Nothing is chosen for the person: the placeholder stays until they do
+      if (instance.element.querySelector('option[data-placeholder="true"]')) instance.element.value = '';
+    } else {
+      try {
+        const response = await window.ApiService.get(url);
+        window.MultiSelectElementFactory.updateOptions(instance.element, response.data);
+      } catch (error) {
+        console.error('[FormBuilder] Failed to load the options of a field:', url, error);
+      }
+    }
+    // loadOptions enables the select when it is done
+    instance.element.disabled = disabled;
+  },
+
+  /**
    * Build a checkbox field definition for the builder canvas.
    *
    * Assigns a generated field id when `config.id` is missing, so every field on
@@ -267,11 +465,12 @@ const FormBuilderManager = {
     const wrapperElement = document.createElement('div');
     const inputElement = document.createElement('input');
     inputElement.type = 'checkbox';
-    inputElement.className = 'switch';
+    if (config.switch !== false) inputElement.className = 'switch';
     inputElement.id = config.id || `checkbox-${Math.random().toString(36).substr(2, 9)}`;
     inputElement.name = config.name || inputElement.id;
     if (config.value !== undefined) inputElement.value = config.value;
     if (config.checked !== undefined) inputElement.checked = !!config.checked;
+    if (config.required) inputElement.required = true;
     wrapperElement.appendChild(inputElement);
     const label = document.createElement('label');
     label.htmlFor = config.id;
@@ -331,9 +530,22 @@ const FormBuilderManager = {
         {value: 'option3', label: 'Option 3'}
       ];
 
-    // Create wrapper
+    // Create wrapper: the question, then its options
     const wrapperElement = document.createElement('div');
-    wrapperElement.className = 'btn-group';
+    const questionElement = document.createElement('label');
+    questionElement.id = `${config.id}-label`;
+    questionElement.textContent = config.label || this.generateLabel('radio');
+    questionElement.setAttribute('data-i18n', '');
+    wrapperElement.appendChild(questionElement);
+
+    const groupElement = document.createElement('div');
+    groupElement.className = config.inline === false ? 'btn-group vertical' : 'btn-group';
+    groupElement.setAttribute('role', 'radiogroup');
+    groupElement.setAttribute('aria-labelledby', questionElement.id);
+    // In a block of its own: the group is an inline box and would sit beside the question
+    const answerElement = document.createElement('div');
+    answerElement.appendChild(groupElement);
+    wrapperElement.appendChild(answerElement);
 
     const radioInputs = [];
 
@@ -354,8 +566,8 @@ const FormBuilderManager = {
       label.textContent = option.label ?? option.value ?? option;
 
       // Append input then label (as requested structure)
-      wrapperElement.appendChild(inputElement);
-      wrapperElement.appendChild(label);
+      groupElement.appendChild(inputElement);
+      groupElement.appendChild(label);
 
       radioInputs.push(inputElement);
     });
@@ -517,6 +729,16 @@ const FormBuilderManager = {
     inputElement.name = config.name || inputElement.id;
     if (config.value) {
       inputElement.value = config.value;
+    }
+    if (type === 'time') {
+      const timeConfig = {...config};
+      this._applyInputOptions(type, timeConfig, options);
+      if (timeConfig.min) inputElement.min = timeConfig.min;
+      if (timeConfig.max) inputElement.max = timeConfig.max;
+      if (config.format === 'HH:mm:ss') inputElement.step = 1;
+    }
+    if (config.required && type !== 'hidden') {
+      inputElement.required = true;
     }
 
     controlSpan.appendChild(inputElement);
@@ -695,7 +917,7 @@ const FormBuilderManager = {
       if (type === 'fieldset') {
         console.warn('Fieldset cannot be dropped inside a fieldset. Place fieldset only in the main container.');
         if (window.NotificationManager && typeof NotificationManager.show === 'function') {
-          NotificationManager.show('Fieldset can only be placed in the main container', 'warning');
+          NotificationManager.warning('Fieldset can only be placed in the main container');
         }
         return;
       }
@@ -740,8 +962,10 @@ const FormBuilderManager = {
         wrapper: 'div'
       };
 
-      // Merge default config
+      // Merge default config. `type` there is the input the factory draws
+      // (datetime-local, text), the schema keeps the type of the field itself.
       for (const key in defaultConfig) {
+        if (key === 'type') continue;
         const val = defaultConfig[key];
         if (typeof val !== 'function' && typeof val !== 'object') {
           config[key] = val;
@@ -799,7 +1023,7 @@ const FormBuilderManager = {
     if (movingType === 'fieldset') {
       console.warn('Cannot move a fieldset into another fieldset.');
       if (window.NotificationManager && typeof NotificationManager.show === 'function') {
-        NotificationManager.show('Cannot move a fieldset into another fieldset', 'warning');
+        NotificationManager.warning('Cannot move a fieldset into another fieldset');
       }
       return;
     }
@@ -1347,7 +1571,8 @@ const FormBuilderManager = {
     saveBtn.addEventListener('click', async () => {
       const name = this.state.schemaName || (this.state.currentSchema && this.state.currentSchema.metadata && this.state.currentSchema.metadata.title) || '';
       const description = this.state.currentSchema?.metadata?.description || '';
-      await this.saveSchema(name, description, 'draft');
+      // Saving the settings must not take a published form offline
+      await this.saveSchema(name, description, this.state.schemaStatus || 'draft');
     });
     this.propertyPanel.appendChild(saveBtn);
   },
@@ -1375,6 +1600,12 @@ const FormBuilderManager = {
       name: `prop_${fieldId}_${prop.name}`, // Group name for radios
       _fbNoInteractive: true
     };
+
+    if (propType === 'number' && prop.decimals) {
+      // A limit may be a fraction or below zero; a count (rows, maxTags) may not
+      config.precision = 4;
+      config.allowNegative = true;
+    }
 
     if (propType === 'checkbox') {
       config.checked = !!currentVal;
@@ -1413,6 +1644,8 @@ const FormBuilderManager = {
     const inputEl = fieldElement._fbInputElement || fieldElement.querySelector('input, textarea, select');
     if (inputEl) {
       inputEl.dataset.propName = prop.name;
+      // The number factory draws a text input, so the type does not tell
+      if (propType === 'number') inputEl.dataset.propNumber = 'true';
 
       if (propType === 'textarea' || propType === 'options-editor' || propType === 'datasource-editor' || propType === 'tags') {
         inputEl.value = (typeof currentVal === 'object') ? JSON.stringify(currentVal, null, 2) : (currentVal ?? '');
@@ -1426,8 +1659,8 @@ const FormBuilderManager = {
       if (prop.max !== undefined) inputEl.max = prop.max;
       if (prop.step !== undefined) inputEl.step = prop.step;
 
-      if (propType === 'color') {
-        try {inputEl.type = 'color';} catch (e) {}
+      if (['color', 'date', 'datetime-local', 'time'].includes(propType)) {
+        try {inputEl.type = propType;} catch (e) {}
       }
 
       inputEl.addEventListener('input', (e) => this._onPropertyInput(e));
@@ -1463,11 +1696,11 @@ const FormBuilderManager = {
       } else if (s.includes(',')) {
         newVal = s.split(',').map(x => x.trim()).filter(Boolean);
       } else newVal = s;
-    } else if (input.type === 'number') {
-      newVal = input.value === '' ? null : Number(input.value);
+    } else if (input.type === 'number' || input.dataset.propNumber) {
+      const number = Number(input.value);
+      newVal = input.value === '' || Number.isNaN(number) ? null : number;
     } else newVal = input.value;
 
-    // apply to field structure: prefer top-level property if exists, otherwise use config
     const field = schema.fields[idx];
     if (propName === 'name') {
       const normalized = this._sanitizeFieldName(newVal);
@@ -1479,11 +1712,11 @@ const FormBuilderManager = {
       return;
     }
 
-    if (field.hasOwnProperty(propName)) {
-      field[propName] = newVal;
-    } else {
-      field.config = field.config || {};
-      field.config[propName] = newVal;
+    // On the field itself: the form and the server read options there
+    field[propName] = newVal;
+    if (field.config && typeof field.config === 'object') {
+      delete field.config[propName];
+      if (Object.keys(field.config).length === 0) delete field.config;
     }
 
     // call updateField to persist and update DOM
@@ -1564,7 +1797,7 @@ const FormBuilderManager = {
       if (targetColumn && type === 'fieldset') {
         console.warn('Fieldset cannot be dropped into row columns');
         if (window.NotificationManager && typeof NotificationManager.show === 'function') {
-          NotificationManager.show('Fieldset cannot be dropped into row columns', 'warning');
+          NotificationManager.warning('Fieldset cannot be dropped into row columns');
         }
         return;
       }
@@ -1574,7 +1807,7 @@ const FormBuilderManager = {
       if (!targetColumn && type !== 'fieldset') {
         console.warn('Only Fieldset allowed at root level');
         if (window.NotificationManager && typeof NotificationManager.show === 'function') {
-          NotificationManager.show('Please place this field inside a Fieldset', 'warning');
+          NotificationManager.warning('Please place this field inside a Fieldset');
         }
         return;
       }
@@ -1599,8 +1832,11 @@ const FormBuilderManager = {
         wrapper: 'div'
       };
 
-      // Safely copy only serializable properties from defaultConfig
+      // Safely copy only serializable properties from defaultConfig. `type` there
+      // is the input the factory draws (datetime-local, text), the schema keeps
+      // the type of the field itself.
       for (const key in defaultConfig) {
+        if (key === 'type') continue;
         const value = defaultConfig[key];
         // Skip functions and complex objects
         if (typeof value !== 'function' && typeof value !== 'object') {
@@ -1712,7 +1948,7 @@ const FormBuilderManager = {
     if (fieldType !== 'fieldset') {
       console.warn('Only Fieldset allowed at root level');
       if (window.NotificationManager && typeof NotificationManager.show === 'function') {
-        NotificationManager.show('Please place this field inside a Fieldset', 'warning');
+        NotificationManager.warning('Please place this field inside a Fieldset');
       }
       return;
     }
@@ -1784,7 +2020,7 @@ const FormBuilderManager = {
     if (fieldType === 'fieldset') {
       console.warn('Fieldset cannot be moved into row columns');
       if (window.NotificationManager && typeof NotificationManager.show === 'function') {
-        NotificationManager.show('Fieldset cannot be moved into row columns', 'warning');
+        NotificationManager.warning('Fieldset cannot be moved into row columns');
       }
       return;
     }
@@ -2154,7 +2390,7 @@ const FormBuilderManager = {
     // Basic validation: require a name (match UI behaviour in modules/formbuilder/script.js)
     if (!name || String(name).trim() === '') {
       if (window.NotificationManager && typeof NotificationManager.show === 'function') {
-        NotificationManager.show('Please enter a form name', 'warning');
+        NotificationManager.warning('Please enter a form name');
       } else {
         console.warn('Please enter a form name');
       }
@@ -2168,10 +2404,11 @@ const FormBuilderManager = {
         // Persist friendly name/description locally
         this.state.schemaName = name;
         this.state.schemaDescription = description;
+        this.state.schemaStatus = status;
 
         // Notify user
         if (window.NotificationManager && typeof NotificationManager.show === 'function') {
-          NotificationManager.show(result.data?.message || 'Form saved', 'success');
+          NotificationManager.success(result.data?.message || 'Form saved');
         }
 
         // If a new ID was returned and we don't have it yet, update URL so subsequent saves edit
@@ -2179,7 +2416,8 @@ const FormBuilderManager = {
           this.state.schemaId = result.data.id;
           try {
             const currentParams = new URLSearchParams(window.location.search);
-            if (!currentParams.get('id')) {
+            // `?id=0` is how a "new form" link opens the page: it holds no id yet
+            if (!(Number(currentParams.get('id')) > 0)) {
               window.history.replaceState({}, '', `${window.location.pathname}?id=${result.data.id}`);
             }
           } catch (e) {
@@ -2188,7 +2426,7 @@ const FormBuilderManager = {
         }
       } else {
         if (window.NotificationManager && typeof NotificationManager.show === 'function') {
-          NotificationManager.show(result.message || 'Save failed', 'error');
+          NotificationManager.error(result.message || 'Save failed');
         } else {
           console.error('Save failed', result);
         }
@@ -2198,7 +2436,7 @@ const FormBuilderManager = {
     } catch (error) {
       console.error('Failed to save schema:', error);
       if (window.NotificationManager && typeof NotificationManager.show === 'function') {
-        NotificationManager.show('An error occurred while saving', 'error');
+        NotificationManager.error('An error occurred while saving');
       }
       return {success: false, message: error.message};
     }
@@ -2283,11 +2521,11 @@ const FormBuilderManager = {
             selection.removeAllRanges();
           }
           if (window.NotificationManager && typeof NotificationManager.show === 'function') {
-            NotificationManager.show('Schema copied', 'success');
+            NotificationManager.success('Schema copied');
           }
         } catch (err) {
           if (window.NotificationManager && typeof NotificationManager.show === 'function') {
-            NotificationManager.show('Copy failed', 'error');
+            NotificationManager.error('Copy failed');
           }
         }
       });
@@ -2393,6 +2631,8 @@ const FormBuilderManager = {
         return false;
       }
     }
+
+    this.state.schemaStatus = schemaData?.status || (typeof schema === 'object' && schema.status) || null;
 
     // Handle direct schema object (has fields array) or wrapped object (has schema_json)
     if (schemaData.fields && Array.isArray(schemaData.fields)) {
@@ -2787,8 +3027,12 @@ const FormBuilderManager = {
         if (inputEl) {
           if (fieldConfig.placeholder !== undefined) inputEl.placeholder = fieldConfig.placeholder;
           if (fieldConfig.maxLength !== undefined && inputEl.setAttribute) inputEl.setAttribute('maxlength', fieldConfig.maxLength);
-          if (fieldConfig.min !== undefined && inputEl.setAttribute) inputEl.setAttribute('min', fieldConfig.min);
-          if (fieldConfig.max !== undefined && inputEl.setAttribute) inputEl.setAttribute('max', fieldConfig.max);
+          ['min', 'max'].forEach(limit => {
+            if (fieldConfig[limit] === undefined) return;
+            // A cleared limit is null, which must not become the text "null"
+            if (fieldConfig[limit] === null || fieldConfig[limit] === '') inputEl.removeAttribute(limit);
+            else inputEl.setAttribute(limit, fieldConfig[limit]);
+          });
           if (fieldConfig.required !== undefined) inputEl.required = !!fieldConfig.required;
           if (fieldConfig.readonly !== undefined) inputEl.readOnly = !!fieldConfig.readonly;
           if (fieldConfig.disabled !== undefined) inputEl.disabled = !!fieldConfig.disabled;

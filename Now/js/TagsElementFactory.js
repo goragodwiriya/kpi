@@ -166,7 +166,7 @@ class TagsElementFactory extends ElementFactory {
     const {element, config} = instance;
 
     // Store original name before modifying
-    const originalName = element.getAttribute('name') || '';
+    const originalName = element.getAttribute('name') || config.name || '';
     instance.originalName = originalName;
 
     // Store parent before moving element

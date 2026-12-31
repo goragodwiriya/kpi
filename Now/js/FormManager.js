@@ -2241,6 +2241,15 @@ const FormManager = {
     FormError.clearFieldError(fieldName);
     delete instance.state.errors[fieldName];
 
+    // A required checkbox must be ticked, as it must be for the browser. Its value
+    // ("1") is there either way, so the checks below would let it through
+    if (field.type === 'checkbox' && field.required && !field.checked && !field.name.endsWith('[]')) {
+      const message = Now.translate(field.dataset.errorRequired || 'Please fill in');
+      FormError.showFieldError(fieldName, message, instance.element);
+      instance.state.errors[fieldName] = message;
+      return false;
+    }
+
     // Prefer element identity lookup to avoid stale id-only matches when DOM nodes are recreated
     let elementInstance = null;
     try {

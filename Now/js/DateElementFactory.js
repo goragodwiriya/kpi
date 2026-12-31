@@ -686,6 +686,21 @@ class EmbeddedDateTime {
       timeInputs.appendChild(secondsGroup);
     }
 
+    // Backspace on the field empties it too, but a touch screen has no such key
+    this.clearButton = document.createElement('button');
+    this.clearButton.type = 'button';
+    this.clearButton.className = 'time-clear';
+    this.clearButton.textContent = Now.translate('Clear');
+    this.clearButton.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const had = this.hiddenInput.value !== '';
+      this.setValue('');
+      if (had) this._notifyChange();
+      this.close();
+    });
+    timeInputs.appendChild(this.clearButton);
+
     timePickerSection.appendChild(timeInputs);
     this.dropdown.appendChild(timePickerSection);
 
@@ -701,43 +716,92 @@ class EmbeddedDateTime {
       input.value = _pad(value);
     };
 
-    if (this.hoursInput) {
-      this.hoursInput.addEventListener('input', (e) => {
-        if (e.target.value.length >= 2) {
-          validateAndFormat(e.target, 23);
-          if (this.minutesInput) this.minutesInput.focus();
+    const inputs = [[this.hoursInput, 23], [this.minutesInput, 59], [this.secondsInput, 59]].filter(([input]) => input);
+    inputs.forEach(([input, max], index) => {
+      input.addEventListener('input', () => {
+        const complete = input.value.length >= 2;
+        if (complete) validateAndFormat(input, max);
+        this._applyTime();
+        if (complete) inputs[index + 1]?.[0].focus();
+      });
+      input.addEventListener('blur', () => {
+        validateAndFormat(input, max);
+        this._applyTime();
+        this._commitTime();
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          this.close();
         }
       });
+    });
+  }
 
-      this.hoursInput.addEventListener('blur', (e) => {
-        validateAndFormat(e.target, 23);
-      });
-    }
+  /**
+   * Put the time that was typed on the chosen day. Without a day there is
+   * nothing to put it on yet: selectDate() takes it when one is chosen.
+   *
+   * The field has the new value at once; listeners hear about it when the time
+   * is complete (_commitTime), not on every key.
+   *
+   * @returns {void}
+   */
+  _applyTime() {
+    if (this.type !== 'datetime-local' || !this.selectedDate) return;
+    const before = this.hiddenInput.value;
+    this._writeDateTime();
+    if (this.hiddenInput.value !== before) this._timeChanged = true;
+  }
 
-    if (this.minutesInput) {
-      this.minutesInput.addEventListener('input', (e) => {
-        if (e.target.value.length >= 2) {
-          validateAndFormat(e.target, 59);
-          if (this.secondsInput) this.secondsInput.focus();
-        }
-      });
+  /**
+   * Tell the listeners about a time that was typed, once.
+   *
+   * @returns {void}
+   */
+  _commitTime() {
+    if (!this._timeChanged) return;
+    this._notifyChange();
+  }
 
-      this.minutesInput.addEventListener('blur', (e) => {
-        validateAndFormat(e.target, 59);
-      });
-    }
+  /**
+   * Write the chosen day with the time of the time inputs to the field and the
+   * display.
+   *
+   * @returns {void}
+   */
+  _writeDateTime() {
+    const read = (input, max) => Math.min(max, Math.max(0, parseInt(input?.value) || 0));
+    const hours = read(this.hoursInput, 23);
+    const minutes = read(this.minutesInput, 59);
+    const seconds = read(this.secondsInput, 59);
+    const withSeconds = this.secondsInput ? ':' + _pad(seconds) : '';
 
-    if (this.secondsInput) {
-      this.secondsInput.addEventListener('input', (e) => {
-        if (e.target.value.length >= 2) {
-          validateAndFormat(e.target, 59);
-        }
-      });
+    this.selectedDate.setHours(hours, minutes, seconds, 0);
 
-      this.secondsInput.addEventListener('blur', (e) => {
-        validateAndFormat(e.target, 59);
-      });
-    }
+    // Format: YYYY-MM-DDTHH:MM:SS or YYYY-MM-DDTHH:MM
+    const value = _toLocalDateTime(this.selectedDate) + withSeconds;
+    this.hiddenInput.value = value;
+    this.hiddenInput.setAttribute('value', value);
+    this.displayButton.firstChild.textContent = Utils.date.format(this.selectedDate, this.displayFormat, this.displayLocale) + ' ' +
+      _pad(hours) + ':' + _pad(minutes) + withSeconds;
+  }
+
+  /**
+   * Send `change` on the field and `gdatetime:change` on the picker.
+   *
+   * @returns {void}
+   */
+  _notifyChange() {
+    this._timeChanged = false;
+    this.hiddenInput.dispatchEvent(new Event('change', {bubbles: true}));
+    this.wrapper.dispatchEvent(new CustomEvent('gdatetime:change', {
+      detail: {
+        type: this.type,
+        value: this.hiddenInput.value,
+        date: this.selectedDate
+      }
+    }));
   }
 
   _setupEventListeners() {
@@ -801,17 +865,7 @@ class EmbeddedDateTime {
           if (this.hiddenInput?.value || this.selectedDate || this.selectedTime) {
             e.preventDefault();
             this.setValue('');
-
-            const changeEvent = new Event('change', {bubbles: true});
-            this.hiddenInput.dispatchEvent(changeEvent);
-
-            this.wrapper.dispatchEvent(new CustomEvent('gdatetime:change', {
-              detail: {
-                type: this.type,
-                value: this.hiddenInput.value,
-                date: this.selectedDate
-              }
-            }));
+            this._notifyChange();
           }
           break;
         case 'Enter':
@@ -872,6 +926,8 @@ class EmbeddedDateTime {
       dayElement.textContent = day;
       this.daysHeader.appendChild(dayElement);
     });
+
+    if (this.clearButton) this.clearButton.textContent = Now.translate('Clear');
 
     if (this.range) {
       this._translateRangeUi();
@@ -1405,6 +1461,8 @@ class EmbeddedDateTime {
           // Closing (a day on the To side, a preset, Esc or a click outside) settles the range
           this._commitRange();
         }
+        // A click outside closes the panel while a time input still has the focus
+        this._commitTime();
         // Dispatch close event
         this.wrapper.dispatchEvent(new CustomEvent('gdatetime:close', {
           detail: {type: this.type, value: this.selectedDate}
@@ -1463,50 +1521,32 @@ class EmbeddedDateTime {
   selectDate(date) {
     this.selectedDate = new Date(date);
 
-    let outputValue, displayValue;
-
     if (this.type === 'datetime-local') {
-      // Get time from inputs or use current time
-      const hours = this.hoursInput ? parseInt(this.hoursInput.value) || 0 : this.selectedDate.getHours();
-      const minutes = this.minutesInput ? parseInt(this.minutesInput.value) || 0 : this.selectedDate.getMinutes();
-      const seconds = this.secondsInput ? parseInt(this.secondsInput.value) || 0 : 0;
-
-      this.selectedDate.setHours(hours, minutes, seconds, 0);
-
-      // Format: YYYY-MM-DDTHH:MM:SS or YYYY-MM-DDTHH:MM
-      outputValue = _toLocalDateTime(this.selectedDate);
-      if (this.secondsInput) {
-        outputValue += ':' + _pad(seconds);
-      }
-
-      // Display format
-      displayValue = Utils.date.format(this.selectedDate, this.displayFormat, this.displayLocale) + ' ' +
-        _pad(hours) + ':' + _pad(minutes);
-      if (this.secondsInput) {
-        displayValue += ':' + _pad(seconds);
-      }
-
-    } else if (this.type === 'time') {
-      // Time only
-      const hours = this.hoursInput ? parseInt(this.hoursInput.value) || 0 : 0;
-      const minutes = this.minutesInput ? parseInt(this.minutesInput.value) || 0 : 0;
-      const seconds = this.secondsInput ? parseInt(this.secondsInput.value) || 0 : 0;
-
-      outputValue = _pad(hours) + ':' + _pad(minutes);
-      if (this.secondsInput) {
-        outputValue += ':' + _pad(seconds);
-      }
-      displayValue = outputValue;
-
+      this._writeDateTime();
     } else {
-      // Date only - output uses CE year for database, display uses locale (BE/CE)
-      outputValue = Utils.date.format(this.selectedDate, this.outputFormat, this.outputLocale);
-      displayValue = Utils.date.format(this.selectedDate, this.displayFormat, this.displayLocale);
-    }
+      let outputValue, displayValue;
+      if (this.type === 'time') {
+        // Time only
+        const hours = this.hoursInput ? parseInt(this.hoursInput.value) || 0 : 0;
+        const minutes = this.minutesInput ? parseInt(this.minutesInput.value) || 0 : 0;
+        const seconds = this.secondsInput ? parseInt(this.secondsInput.value) || 0 : 0;
 
-    this.hiddenInput.value = outputValue;
-    this.hiddenInput.setAttribute('value', outputValue);
-    this.displayButton.firstChild.textContent = displayValue;
+        outputValue = _pad(hours) + ':' + _pad(minutes);
+        if (this.secondsInput) {
+          outputValue += ':' + _pad(seconds);
+        }
+        displayValue = outputValue;
+
+      } else {
+        // Date only - output uses CE year for database, display uses locale (BE/CE)
+        outputValue = Utils.date.format(this.selectedDate, this.outputFormat, this.outputLocale);
+        displayValue = Utils.date.format(this.selectedDate, this.displayFormat, this.displayLocale);
+      }
+
+      this.hiddenInput.value = outputValue;
+      this.hiddenInput.setAttribute('value', outputValue);
+      this.displayButton.firstChild.textContent = displayValue;
+    }
 
     // Don't auto-close for datetime-local (let user set time)
     if (this.type !== 'datetime-local') {
@@ -1518,17 +1558,7 @@ class EmbeddedDateTime {
       this.wrapper.focus();
     }, 0);
 
-    // Dispatch events
-    const changeEvent = new Event('change', {bubbles: true});
-    this.hiddenInput.dispatchEvent(changeEvent);
-
-    this.wrapper.dispatchEvent(new CustomEvent('gdatetime:change', {
-      detail: {
-        type: this.type,
-        value: this.hiddenInput.value,
-        date: this.selectedDate
-      }
-    }));
+    this._notifyChange();
   }
 
   /**

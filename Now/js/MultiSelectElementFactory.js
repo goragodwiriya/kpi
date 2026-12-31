@@ -12,7 +12,8 @@ class MultiSelectElementFactory extends ElementFactory {
     maxDisplayItems: 2,
     emptyMessage: 'No options available',
     validationMessages: {
-      required: 'Please select at least one option'
+      required: 'Please select at least one option',
+      maxSelections: 'Please select no more than {max} options'
     }
   };
 
@@ -816,6 +817,14 @@ class MultiSelectElementFactory extends ElementFactory {
           error: Now.translate(this.config.validationMessages.required)
         };
       }
+    }
+
+    const max = parseInt(this.config.maxSelections, 10);
+    if (max > 0 && this.constructor.getSelectedValues(element).length > max) {
+      return {
+        validatedValue: value,
+        error: Now.translate(this.config.validationMessages.maxSelections, {max})
+      };
     }
 
     return {

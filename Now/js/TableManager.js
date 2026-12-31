@@ -941,6 +941,7 @@ const TableManager = {
       }
 
       tfoot = document.createElement('tfoot');
+      tfoot.dataset.autoFooter = 'true';
       table.element.appendChild(tfoot);
     }
 
@@ -1937,6 +1938,26 @@ const TableManager = {
         checkbox.addEventListener('change', newHandler);
       }
     });
+  },
+
+  /**
+   * Takes the select-all column off the header and footer, for a table whose
+   * data source turned the row checkboxes off (`options._table.showCheckbox`).
+   *
+   * The rows are drawn without the column, so a header that kept it would sit
+   * one column to the right of them.
+   *
+   * @param {Object} table - Table instance
+   * @returns {void}
+   */
+  removeCheckboxes(table) {
+    table.element.querySelectorAll('thead .check-column, tfoot .check-column').forEach(cell => cell.remove());
+
+    // A footer built here for the checkbox alone has nothing left to show
+    const tfoot = table.element.querySelector('tfoot[data-auto-footer]');
+    if (tfoot && !table.config.showFooter) tfoot.remove();
+
+    table.selectedRows = [];
   },
 
   /**
@@ -4669,6 +4690,8 @@ const TableManager = {
 
           if (checkboxChanged && table.config.showCheckbox) {
             this.setupCheckboxes(table, tableId);
+          } else if (checkboxChanged) {
+            this.removeCheckboxes(table);
           }
           if (checkboxChanged || actionsChanged) {
             this.setupActions(table, tableId);

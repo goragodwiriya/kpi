@@ -222,7 +222,7 @@ class PasswordElementFactory extends TextElementFactory {
       const form = element.form || (element.closest ? element.closest('form') : null);
       const isRegisterForm = form && (form.dataset?.form === 'register' || form.getAttribute && form.getAttribute('data-form') === 'register');
       // treat explicit 'bar' value or any truthy value as a request for a strength bar
-      const wantsStrength = (element.dataset.passwordStrength === 'bar' || element.dataset.passwordStrength === 'true' || Boolean(element.dataset.passwordStrength)) || isRegisterForm;
+      const wantsStrength = (element.dataset.passwordStrength === 'bar' || element.dataset.passwordStrength === 'true' || Boolean(element.dataset.passwordStrength)) || instance.config.showStrength === true || isRegisterForm;
 
       if (wantsStrength && !element.dataset.targetPassword) {
         // Avoid duplicate strength UI: check if one already exists

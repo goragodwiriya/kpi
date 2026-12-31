@@ -173,9 +173,9 @@ const FieldTypeRegistry = {
       {name: 'label', type: 'text', label: 'Field Label', required: true},
       {name: 'icon', type: 'icons', label: 'Field Icon'},
       {name: 'placeholder', type: 'text', label: 'Placeholder Text'},
-      {name: 'min', type: 'number', label: 'Minimum Value'},
-      {name: 'max', type: 'number', label: 'Maximum Value'},
-      {name: 'step', type: 'number', label: 'Step Value', min: 0.01},
+      {name: 'min', type: 'number', label: 'Minimum Value', decimals: true},
+      {name: 'max', type: 'number', label: 'Maximum Value', decimals: true},
+      {name: 'step', type: 'number', label: 'Step Value', min: 0.01, decimals: true},
       {name: 'required', type: 'checkbox', label: 'Required Field'},
       {name: 'readonly', type: 'checkbox', label: 'Read Only'},
       {name: 'disabled', type: 'checkbox', label: 'Disabled'}
@@ -300,7 +300,7 @@ const FieldTypeRegistry = {
         {value: 'option2', label: 'Option 2'},
         {value: 'option3', label: 'Option 3'}
       ],
-      inline: false,
+      inline: true,
       required: false
     },
     properties: [
@@ -437,11 +437,11 @@ const FieldTypeRegistry = {
     },
     properties: [
       {name: 'label', type: 'text', label: 'Field Label', required: true},
-      {name: 'min', type: 'number', label: 'Minimum Value'},
-      {name: 'max', type: 'number', label: 'Maximum Value'},
-      {name: 'step', type: 'number', label: 'Step Value', min: 0.01},
-      {name: 'value', type: 'number', label: 'Default Value'},
-      {name: 'showValue', type: 'checkbox', label: 'Show Current Value'},
+      {name: 'min', type: 'number', label: 'Minimum Value', decimals: true},
+      {name: 'max', type: 'number', label: 'Maximum Value', decimals: true},
+      {name: 'step', type: 'number', label: 'Step Value', min: 0.01, decimals: true},
+      {name: 'value', type: 'number', label: 'Default Value', decimals: true},
+      {name: 'showValue', type: 'checkbox', label: 'Show Current Value', default: true},
       {name: 'required', type: 'checkbox', label: 'Required Field'}
     ]
   },

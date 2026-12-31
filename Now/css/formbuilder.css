@@ -79,11 +79,16 @@
 }
 .canvas-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
   border-bottom: 1px solid var(--border-color, #e0e0e0);
   background: var(--bg-secondary, #f8f9fa);
+}
+.canvas-toolbar > button,
+.canvas-toolbar > .btn {
+  flex: none;
 }
 .canvas-toolbar .separator {
   width: 1px;

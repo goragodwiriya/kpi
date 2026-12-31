@@ -87,14 +87,17 @@ const RouterManager = {
     // one that finds a newer number after an await stops without touching the
     // URL or the page. inflight is the navigation still running, if any.
     navigationId: 0,
-    inflight: null
+    inflight: null,
+    // Address of the last popstate, whose hashchange is ignored in hash mode
+    popstateUrl: null
   },
 
   /**
-   * Registers a global navigation guard that runs before every route change.
+   * Registers a global navigation guard that runs before every route change,
+   * the browser's Back and Forward included.
    *
-   * Returning false from the guard cancels the navigation; returning a string
-   * or an object with a path redirects to it.
+   * Returning false from the guard cancels the navigation; returning a path
+   * (string) redirects to it. Anything else lets it continue.
    *
    * @param {Function} guard - Guard called with (to, from)
    * @returns {Function} Unregister function that removes the guard
@@ -136,12 +139,13 @@ const RouterManager = {
   /**
    * Runs every registered beforeEach guard in registration order.
    *
-   * Stops at the first guard that returns false or a redirect target.
+   * Stops at the first guard that returns false or a redirect target. Runs for
+   * navigate() and for the browser's Back and Forward (see guardHistoryMove).
    *
    * @param {Object} to - Route being navigated to
    * @param {Object} from - Route being navigated away from
-   * @returns {Promise<boolean|string|Object>} True to continue, false to cancel,
-   *   or a redirect target returned by a guard
+   * @returns {Promise<boolean|string>} True to continue, false to cancel, or
+   *   the path a guard redirects to
    */
   async runBeforeEachGuards(to, from) {
     for (const guard of this.globalGuards.beforeEach) {
@@ -1607,27 +1611,124 @@ const RouterManager = {
    * touching the history stack.
    *
    * @param {PopStateEvent} event - Event carrying the stored route params
-   * @returns {void}
+   * @returns {Promise<boolean>} True when the route was rendered
    */
   handlePopState(event) {
-    const path = this.getPath(); // Get path without query
     const params = event.state?.params || {};
+    const {path, query, hash} = this.readAddress();
 
-    // During popstate, the URL already contains the correct query parameters
-    // Parse them from the current URL
-    const queryString = window.location.search.slice(1); // Remove '?'
-    const queryParams = {};
-    if (queryString) {
-      const searchParams = new URLSearchParams(queryString);
-      searchParams.forEach((value, key) => {
-        queryParams[key] = value;
-      });
-    }
-
-    const hash = window.location.hash.slice(1); // Remove '#'
+    // In hash mode the hashchange of this move follows; it has nothing to add
+    this.state.popstateUrl = window.location.href;
 
     // We just need to process the route without modifying the URL
-    this.processRoute(path, params, queryParams, hash);
+    return this.leaveByHistory(path, params, query, hash);
+  },
+
+  /**
+   * The path, query and hash fragment the address bar holds.
+   *
+   * In hash mode the query is part of the fragment (`#/path?id=1`).
+   *
+   * @returns {{path: string, query: Object, hash: string}}
+   */
+  readAddress() {
+    let path = this.getPath();
+    let queryString = window.location.search.slice(1); // Remove '?'
+    let hash = window.location.hash.slice(1); // Remove '#'
+
+    if (this.config.mode === 'hash') {
+      const index = path.indexOf('?');
+      if (index !== -1) {
+        queryString = path.slice(index + 1);
+        path = path.slice(0, index);
+      }
+      hash = '';
+    }
+
+    const query = {};
+    new URLSearchParams(queryString).forEach((value, key) => {
+      query[key] = value;
+    });
+    return {path, query, hash};
+  },
+
+  /**
+   * Draws the page Back or Forward went to, once the guards let the current one go.
+   *
+   * @param {string} path - Path the address bar is on now
+   * @param {Object} params - Route params kept in history.state
+   * @param {Object} [queryParams={}] - Parsed query parameters
+   * @param {string} [hash=''] - Hash fragment without '#'
+   * @returns {Promise<boolean>} True when the route was rendered
+   */
+  async leaveByHistory(path, params, queryParams = {}, hash = '') {
+    if (!this.hasLeaveGuards()) {
+      return this.processRoute(path, params, queryParams, hash);
+    }
+    const allowed = await this.guardHistoryMove(path, params, queryParams, hash);
+    return allowed ? this.processRoute(path, params, queryParams, hash) : false;
+  },
+
+  /**
+   * Whether anything may object to leaving the current page.
+   *
+   * @returns {boolean}
+   */
+  hasLeaveGuards() {
+    return this.globalGuards.beforeEach.length > 0 || typeof this.state.current?.beforeLeave === 'function';
+  },
+
+  /**
+   * Asks beforeEach and the beforeLeave of the current route about a move the
+   * browser already made (Back, Forward).
+   *
+   * The address bar is on the other page by now, so a refusal puts the address
+   * of the page that stays back, and a redirect goes there.
+   *
+   * @param {string} path - Path the address bar is on now
+   * @param {Object} params - Route params kept in history.state
+   * @param {Object} queryParams - Parsed query parameters
+   * @param {string} hash - Hash fragment without '#'
+   * @returns {Promise<boolean>} True to draw the page the address names
+   */
+  async guardHistoryMove(path, params, queryParams, hash) {
+    const normalizedPath = this.handleTrailingSlash(path);
+    const match = this.matchRoute(normalizedPath);
+    const current = this.state.current;
+    const to = {
+      path: normalizedPath,
+      params: {...params, ...match?.params},
+      route: match?.route || null,
+      query: queryParams,
+      hash
+    };
+    const from = current ? {path: current.path, params: current.params, route: current} : null;
+
+    // A navigation asked for while a guard waits wins over this one
+    const navId = this.beginNavigation(this.navigationKey(normalizedPath, queryParams));
+    let result;
+    try {
+      result = await this.runBeforeEachGuards(to, from);
+      if (result === true && typeof current?.beforeLeave === 'function') {
+        result = await current.beforeLeave(to.params, current) !== false;
+      }
+    } catch (error) {
+      console.error('Route leave guard error:', error);
+      result = false;
+    } finally {
+      this.endNavigation(navId);
+    }
+    if (navId !== this.state.navigationId) return false;
+
+    if (typeof result === 'string') {
+      this.navigate(result, {}, {replace: true});
+      return false;
+    }
+    if (result === false && current) {
+      const query = new URLSearchParams(current.query || {}).toString();
+      window.history.pushState({params: current.params}, '', this.resolvePath(current.path, current.params || {}, query, current.hash));
+    }
+    return result !== false;
   },
 
   /**
@@ -1744,14 +1845,20 @@ const RouterManager = {
   /**
    * Handles hashchange events in hash mode by processing the new path.
    *
+   * Browsers fire popstate first for the same move; only a hashchange that came
+   * without one is processed here.
+   *
    * @param {HashChangeEvent} event - Event carrying the stored route params
-   * @returns {void}
+   * @returns {Promise<boolean>|boolean} True when the route was rendered
    */
   handleHashChange(event) {
-    const path = this.getPath();
-    const params = event.state?.params || {};
+    const moved = this.state.popstateUrl;
+    this.state.popstateUrl = null;
+    if (moved && event.newURL === moved) return false;
+
+    const {path, query, hash} = this.readAddress();
     // Process route directly without URL manipulation to preserve query params
-    this.processRoute(path, params);
+    return this.leaveByHistory(path, event.state?.params || {}, query, hash);
   },
 
   /**
