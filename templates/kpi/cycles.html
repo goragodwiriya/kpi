@@ -1,0 +1,10 @@
+<div class="card-groups" data-component="api" data-endpoint="api/kpi/cycle/all" data-cache="false">
+  <header>
+    <div><h1 class="icon-calendar" data-i18n>{LNG_Cycles and scoring rules}</h1></div>
+    <div><a class="btn btn-primary icon-new" href="/kpi-cycle" data-i18n>{LNG_Add cycle}</a></div>
+  </header>
+  <div class="content-body">
+    <p class="comment" data-if="!cycles.length"><a href="/kpi" data-i18n>{LNG_Start from a ready-made set}</a></p>
+    <ul class="kpi-list" data-for="cycle in cycles"><template><li><a data-attr="href:cycle.url"><span translate="no" data-text="cycle.name"></span><span class="comment"><span data-text="cycle.date_from | date"></span> - <span data-text="cycle.date_to | date"></span></span><b><span class="kpi-tag" data-class="'c' + cycle.status" data-text="cycle.status_text"></span></b></a></li></template></ul>
+  </div>
+</div>

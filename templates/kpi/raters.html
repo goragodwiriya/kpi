@@ -1,0 +1,28 @@
+<form data-form="kpiRaters" action="api/kpi/raters/add" method="post" data-ajax-submit="true" data-load-api="api/kpi/raters/get" data-load-query-params="true" autocomplete="off">
+  <div class="card-groups">
+    <header>
+      <div><h1 class="icon-users"><span data-i18n>{LNG_Reviewers of}</span> <span translate="no" data-text="name"></span></h1></div>
+      <div><a class="btn icon-arrow-left" data-attr="href:'/kpi-survey?cycle=' + cycle" data-i18n>{LNG_Back}</a></div>
+    </header>
+    <div class="content-body">
+      <p class="message icon-info" data-if="!open" data-i18n>{LNG_360 reviews are not open}</p>
+      <div class="kpi-notice" data-if="can_approve"><p><span data-i18n>{LNG_Peers waiting for your approval}</span>: <span data-text="proposed"></span></p>
+        <button type="button" class="btn btn-success icon-valid" data-action="click.prevent:requestApi" data-api-url="api/kpi/raters/approve" data-api-method="post" data-attr="data-param-cycle:cycle,data-param-member:member" data-i18n>{LNG_Approve all}</button></div>
+      <p class="comment" data-if="!rows.length" data-i18n>{LNG_Nobody yet}</p>
+      <ul class="kpi-plans" data-for="row in rows">
+        <template><li><strong translate="no" data-text="row.name"></strong> <span class="comment" data-text="row.relation"></span> <span class="kpi-tag" data-class="good:row.done,watch:row.proposed" data-text="row.status_text"></span>
+          <button type="button" class="btn icon-delete" data-if="row.can_remove" data-action="click.prevent:requestApi" data-api-url="api/kpi/raters/remove" data-api-method="post" data-attr="data-param-id:row.id" title="{LNG_Remove}"></button></li></template>
+      </ul>
+      <fieldset data-if="can_add">
+        <legend data-i18n>{LNG_Add a reviewer}</legend>
+        <p class="comment" data-if="is_own"><span data-i18n>{LNG_Choose people who work with you often. Highest number:}</span> <span data-text="peer_max"></span></p>
+        <div class="kpi-columns">
+          <div><label for="kpi_rater_id" data-i18n>{LNG_Person}</label><span class="form-control icon-user"><select id="kpi_rater_id" name="rater_id" data-options-key="rater_id" data-attr="value:rater_id"></select></span></div>
+          <div><label for="kpi_relation" data-i18n>{LNG_Reviews as}</label><span class="form-control icon-group"><select id="kpi_relation" name="relation" data-options-key="relation" data-attr="value:relation"></select></span></div>
+        </div>
+        <input type="hidden" name="cycle" data-attr="value:cycle"><input type="hidden" name="member" data-attr="value:member">
+        <div><button type="submit" class="btn btn-primary icon-new" data-i18n>{LNG_Add}</button></div>
+      </fieldset>
+    </div>
+  </div>
+</form>

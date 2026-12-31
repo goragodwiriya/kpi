@@ -1,0 +1,23 @@
+<div class="card-groups" data-component="api" data-endpoint="api/kpi/unit/all" data-cache="false">
+  <header>
+    <div><h1 class="icon-office" data-i18n>{LNG_Units and heads}</h1><p data-i18n>{LNG_The head approves targets and reviews results. The unit above is used when a unit has no head.}</p></div>
+    <div><a class="btn icon-personnel" href="/kpi-people" data-i18n>{LNG_People}</a>
+      <button type="button" class="btn btn-primary icon-new" data-action="click.prevent:requestApi" data-api-url="api/kpi/unit/form" data-api-method="get" data-param-id="0" data-i18n>{LNG_Add unit}</button></div>
+  </header>
+  <div class="content-body">
+    <p class="comment" data-if="!units.length" data-i18n>{LNG_There is nothing to show yet}</p>
+    <ul class="kpi-plans" data-for="unit in units"><template>
+      <li data-class="unit.depth"><strong translate="no" data-text="unit.name"></strong>
+        <span class="comment"><span data-if="unit.head"><span data-i18n>{LNG_Head}</span>: <span translate="no" data-text="unit.head"></span></span><span class="kpi-tag watch" data-if="!unit.head" data-i18n>{LNG_No head yet}</span> · <span data-text="unit.count"></span> <span data-i18n>{LNG_People}</span></span>
+        <button type="button" class="btn icon-edit" data-action="click.prevent:requestApi" data-api-url="api/kpi/unit/form" data-api-method="get" data-attr="data-param-id:unit.id" title="{LNG_Edit}"></button>
+        <button type="button" class="btn icon-new" data-action="click.prevent:requestApi" data-api-url="api/kpi/unit/form" data-api-method="get" data-attr="data-param-parent:unit.id" title="{LNG_Add a unit below}"></button>
+        <button type="button" class="btn icon-delete" data-action="click.prevent:requestApi" data-api-url="api/kpi/unit/remove" data-api-method="post" data-attr="data-param-id:unit.id" data-confirm="{LNG_Do you want to delete ?}" title="{LNG_Delete}"></button></li></template></ul>
+    <h3 class="icon-group" data-i18n>{LNG_Position groups}</h3>
+    <p class="comment" data-i18n>{LNG_Each group can have its own expected level of every competency}</p>
+    <ul class="kpi-plans" data-for="group in groups"><template><li><span translate="no" data-text="group.name"></span> <button type="button" class="btn icon-delete" data-action="click.prevent:requestApi" data-api-url="api/kpi/unit/groupremove" data-api-method="post" data-attr="data-param-id:group.id" data-confirm="{LNG_Do you want to delete ?}" title="{LNG_Delete}"></button></li></template></ul>
+    <form class="kpi-inline" data-form="kpiGroup" action="api/kpi/unit/group" method="post" data-ajax-submit="true" autocomplete="off">
+      <div><label for="kpi_group_name" data-i18n>{LNG_New position group}</label><span class="form-control icon-group"><input type="text" id="kpi_group_name" name="group_name" maxlength="100"></span></div>
+      <button type="submit" class="btn icon-new" data-i18n>{LNG_Add}</button>
+    </form>
+  </div>
+</div>

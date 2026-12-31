@@ -1,0 +1,15 @@
+<form data-form="kpiCompetency" action="api/kpi/competency/save" method="post" data-ajax-submit="true" data-validate="true" autocomplete="off">
+  <div><label for="kpi_co_name" data-i18n>{LNG_Name}</label><span class="form-control icon-star0"><input translate="no" type="text" id="kpi_co_name" name="name" maxlength="200" required data-attr="value:name"></span></div>
+  <div><label for="kpi_co_def" data-i18n>{LNG_Definition}</label><span class="form-control icon-file"><textarea translate="no" id="kpi_co_def" name="definition" rows="2" maxlength="1000" data-text="definition"></textarea></span></div>
+  <div><label data-i18n>{LNG_Expected level of each position group}</label>
+    <div class="kpi-raters" data-for="group in expected"><template><label><span translate="no" data-text="group.name"></span><select data-attr="id:group.id,name:group.field" data-for="opt in group.options"><template><option data-attr="value:opt.value,selected:opt.selected" data-text="opt.value"></option></template></select></label></template></div></div>
+  <div><label data-i18n>{LNG_What each level looks like (empty = standard wording)}</label>
+    <div class="kpi-level-texts" data-for="level in levels"><template><label><b data-text="level.n"></b><input translate="no" type="text" maxlength="255" data-attr="id:level.id,name:level.field,value:level.value,placeholder:level.hint"></label></template></div></div>
+  <div class="kpi-columns">
+    <div><label for="kpi_co_weight" data-i18n>{LNG_Weight compared with the others}</label><span class="form-control icon-pie"><input type="number" id="kpi_co_weight" name="weight" min="1" max="100" data-attr="value:weight"></span></div>
+    <div><label for="kpi_co_sort" data-i18n>{LNG_Display order}</label><span class="form-control icon-listnumber"><input type="number" id="kpi_co_sort" name="sort_order" min="0" max="9999" data-attr="value:sort_order"></span></div>
+  </div>
+  <div><label><input type="checkbox" name="active" value="1" data-attr="checked:active"> <span data-i18n>{LNG_Use in 360 reviews}</span></label></div>
+  <input type="hidden" name="id" data-attr="value:id">
+  <fieldset class="submit"><button type="submit" class="btn btn-primary large icon-save" data-i18n>{LNG_Save}</button></fieldset>
+</form>

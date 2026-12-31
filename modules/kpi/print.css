@@ -1,0 +1,29 @@
+/* หน้าพิมพ์ของโมดูล kpi: รายงานและใบผลประเมินรายบุคคล */
+.kpi-print { background: #e9edf3; margin: 0; }
+.kpi-paper { box-sizing: border-box; width: 210mm; min-height: 297mm; margin: 6mm auto; padding: 12mm; background: #fff; color: #000; font-size: 10.5pt; line-height: 1.45; }
+.kpi-paper.wide { width: 297mm; min-height: 210mm; font-size: 9pt; }
+.kpi-paper header { text-align: center; margin-bottom: 5mm; }
+.kpi-paper header p { margin: 0; }
+.kpi-paper h1 { font-size: 15pt; margin: 1mm 0; }
+.kpi-paper h2 { font-size: 11.5pt; margin: 5mm 0 2mm; break-after: avoid; }
+.kpi-table, .kpi-facts, .kpi-total { width: 100%; border-collapse: collapse; }
+.kpi-table th, .kpi-table td { border: 0.3mm solid #666; padding: 1.2mm 1.8mm; vertical-align: top; }
+.kpi-table th { background: #eef1f6; font-weight: 600; }
+.kpi-table tr { break-inside: avoid; }
+.kpi-table .total td { font-weight: 600; background: #f7f8fb; }
+.kpi-facts th, .kpi-facts td { text-align: left; padding: 0.8mm 2mm 0.8mm 0; vertical-align: top; }
+.kpi-facts th { width: 24mm; font-weight: 600; }
+.kpi-total { margin-top: 4mm; }
+.kpi-total th, .kpi-total td { border: 0.4mm solid #000; padding: 2mm 3mm; font-size: 12pt; }
+.kpi-total td { font-weight: 700; text-align: center; }
+.kpi-box { border: 0.3mm solid #666; min-height: 18mm; padding: 2mm; }
+.kpi-signs { display: flex; gap: 5mm; margin-top: 12mm; break-inside: avoid; }
+.kpi-signs div { flex: 1; text-align: center; font-size: 9.5pt; }
+.kpi-signs p { margin: 1.5mm 0; }
+.kpi-paper .left { text-align: left; }
+.kpi-paper .right { text-align: right; }
+.kpi-paper .note { color: #444; font-size: 9pt; }
+@media print {
+  .kpi-print { background: none; }
+  .kpi-paper, .kpi-paper.wide { width: auto; min-height: 0; margin: 0; padding: 0; }
+}

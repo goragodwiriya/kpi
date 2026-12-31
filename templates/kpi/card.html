@@ -1,0 +1,60 @@
+<!-- ใบ KPI ของหน่วยงานหรือคน -->
+<div class="card-groups" data-component="api" data-endpoint="api/kpi/card/get" data-url-params="true" data-url-params-fields="cycle,owner" data-cache="false">
+  <header>
+    <div>
+      <h1 class="icon-stats"><span translate="no" data-text="name"></span></h1>
+      <p><span translate="no" data-if="unit_name" data-text="unit_name + ' · '"></span><span translate="no" data-text="cycle_name"></span></p>
+    </div>
+    <div>
+      <a class="btn icon-star1" data-if="result_url" data-attr="href:result_url" data-i18n>{LNG_Result sheet}</a>
+      <a class="btn btn-primary icon-new" data-if="can_edit" data-attr="href:new_url" data-i18n>{LNG_Add KPI}</a>
+    </div>
+  </header>
+  <div class="content-body">
+    <div class="kpi-summary">
+      <div><strong class="kpi-score" data-class="tone" data-text="score == null ? '-' : score | number:2"></strong><span data-i18n>{LNG_Score}</span></div>
+      <div><strong data-text="coverage + '%'"></strong><span data-i18n>{LNG_Results in}</span></div>
+      <div><strong data-class="low:!weight_ok" data-text="weight_sum + '%'"></strong><span data-i18n>{LNG_Total weight}</span></div>
+      <div><strong translate="no" data-text="reviewer_name"></strong><span data-i18n>{LNG_Approves the targets}</span></div>
+    </div>
+    <div class="kpi-notice" data-if="pending"><p class="icon-clock"><span data-i18n>{LNG_These targets are waiting for approval}</span></p>
+      <div data-if="can_approve">
+        <button type="button" class="btn btn-success icon-valid" data-action="click.prevent:requestApi" data-api-url="api/kpi/card/approve" data-api-method="post" data-attr="data-param-cycle:cycle_id,data-param-owner:owner" data-i18n>{LNG_Approve}</button>
+        <button type="button" class="btn btn-warning icon-undo" data-action="click.prevent:requestApi" data-api-url="api/kpi/card/reason" data-api-method="get" data-attr="data-param-cycle:cycle_id,data-param-owner:owner" data-i18n>{LNG_Return}</button>
+      </div>
+    </div>
+    <div class="kpi-notice low" data-if="notes.length"><p class="icon-undo" data-i18n>{LNG_The targets were returned}</p>
+      <ul data-for="note in notes"><template><li translate="no" data-text="note"></li></template></ul></div>
+    <div class="kpi-notice" data-if="can_submit || can_use || blocker || can_spread">
+      <p class="icon-info" data-if="blocker" data-text="blocker"></p>
+      <p data-if="can_submit" data-i18n>{LNG_The weights add up to 100. Send the targets for approval.}</p>
+      <p data-if="can_use" data-i18n>{LNG_You approve these targets yourself, so they are used at once.}</p>
+      <div>
+        <button type="button" class="btn icon-shuffle" data-if="can_spread" data-action="click.prevent:requestApi" data-api-url="api/kpi/card/spread" data-api-method="post" data-attr="data-param-cycle:cycle_id,data-param-owner:owner" data-i18n>{LNG_Make the weights add up to 100}</button>
+        <button type="button" class="btn btn-success icon-send" data-if="can_submit" data-action="click.prevent:requestApi" data-api-url="api/kpi/card/submit" data-api-method="post" data-attr="data-param-cycle:cycle_id,data-param-owner:owner" data-i18n>{LNG_Send for approval}</button>
+        <button type="button" class="btn btn-success icon-valid" data-if="can_use" data-action="click.prevent:requestApi" data-api-url="api/kpi/card/submit" data-api-method="post" data-attr="data-param-cycle:cycle_id,data-param-owner:owner" data-i18n>{LNG_Start using these targets}</button>
+      </div>
+    </div>
+    <ul class="kpi-advice comment" data-if="advice.length" data-for="line in advice"><template><li data-text="line"></li></template></ul>
+    <p class="comment" data-if="!items.length" data-i18n>{LNG_No KPIs yet}</p>
+    <div class="tablebody" data-if="items.length">
+      <table class="table border fullwidth kpi-items">
+        <thead><tr>
+          <th data-i18n>KPI</th><th data-i18n>{LNG_Target}</th><th data-i18n>{LNG_Result so far}</th><th class="right" data-i18n>{LNG_Weight}</th><th class="right" data-i18n>{LNG_Score}</th><th></th>
+        </tr></thead>
+        <tbody data-for="item in items">
+          <template><tr>
+            <td><a translate="no" data-attr="href:item.url" data-text="item.name"></a>
+              <div><span class="kpi-tag" data-if="item.status_text" data-text="item.status_text"></span><span class="kpi-tag" data-if="item.skip" data-i18n>{LNG_Not measured}</span><span class="kpi-tag low" data-if="item.missing > 0"><span data-i18n>{LNG_Not sent}</span> <span data-text="item.missing"></span></span><span class="kpi-tag watch" data-if="item.waiting > 0"><span data-i18n>{LNG_Waiting for review}</span> <span data-text="item.waiting"></span></span></div>
+              <div class="kpi-change" data-if="item.change_text"><span data-i18n>{LNG_Proposed}</span>: <span translate="no" data-text="item.change_text"></span></div></td>
+            <td translate="no" data-text="item.target_text"></td>
+            <td translate="no" data-text="item.total_text"></td>
+            <td class="right"><span data-text="item.weight"></span>%</td>
+            <td class="right"><b class="kpi-score" data-class="item.tone" data-text="item.score == null ? '-' : item.score | number:2"></b></td>
+            <td class="right nowrap"><a class="btn icon-edit" data-if="can_edit" data-attr="href:'/kpi-edit?id=' + item.id" title="{LNG_Edit}"></a></td>
+          </tr></template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

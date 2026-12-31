@@ -1,0 +1,67 @@
+<!-- หน้าแรกของ KPI: งานที่รอ คะแนนของฉัน และ KPI ที่น่าห่วง — ยังไม่มีรอบ = เลือกชุดตั้งต้น -->
+<div class="card-groups" data-component="api" data-endpoint="api/kpi/home/get" data-url-params="true" data-url-params-fields="cycle" data-cache="false">
+  <header>
+    <div>
+      <h1 class="icon-stats" data-i18n>{LNG_My KPI work}</h1>
+      <p data-if="has_cycle"><span translate="no" data-text="cycle_name"></span> · <span data-text="cycle_status"></span></p>
+    </div>
+    <div data-if="has_cycle"><button type="button" class="btn icon-excel" data-action="click.prevent:requestApi" data-api-url="api/kpi/import/form" data-api-method="get" data-attr="data-param-cycle:cycle_id" data-i18n>{LNG_Send results from a file}</button> <label class="kpi-pick"><span data-i18n>{LNG_Cycle}</span> <select data-kpi-param="cycle" data-for="o in options.cycle"><template><option data-attr="value:o.value,selected:o.value == cycle_id" data-text="o.text"></option></template></select></label></div>
+  </header>
+  <div class="content-body" data-if="!has_cycle">
+    <div data-if="can_manage">
+      <h3 data-i18n>{LNG_Which kind of organization is this for?}</h3>
+      <p class="comment" data-i18n>{LNG_This sets the first cycle, the grades and the scoring rules. You can change everything later.}</p>
+      <div class="kpi-presets" data-for="preset in presets">
+        <template>
+          <button type="button" class="kpi-preset" data-action="click.prevent:requestApi" data-api-url="api/kpi/cycle/start" data-api-method="post" data-attr="data-param-preset:preset.key">
+            <strong data-text="preset.text"></strong>
+            <span translate="no" data-text="preset.detail"></span>
+          </button>
+        </template>
+      </div>
+    </div>
+    <p class="message icon-info" data-if="!can_manage" data-i18n>{LNG_KPI is not set up yet. Ask the KPI administrator.}</p>
+  </div>
+  <div class="content-body" data-if="has_cycle">
+    <p class="message icon-info" data-if="!in_org"><span data-i18n>{LNG_You are not in a unit yet.}</span> <a data-if="can_manage" href="/kpi-people" data-i18n>{LNG_Add people to units}</a></p>
+    <div class="kpi-columns">
+      <section class="kpi-box">
+        <h3 class="icon-inbox" data-i18n>{LNG_Waiting for me}</h3>
+        <p class="comment" data-if="!tasks.length" data-i18n>{LNG_Nothing is waiting for you}</p>
+        <ul class="kpi-tasks" data-for="task in tasks">
+          <template>
+            <li data-class="late:task.late">
+              <a data-attr="href:task.url"><strong data-text="task.text"></strong><span translate="no" data-if="task.detail" data-text="task.detail"></span></a>
+            </li>
+          </template>
+        </ul>
+        <p class="comment" data-if="more > 0"><span data-i18n>{LNG_and more}</span> <span data-text="more"></span></p>
+      </section>
+      <section class="kpi-box">
+        <h3 class="icon-star1" data-i18n>{LNG_My score}</h3>
+        <div data-if="has_mine">
+          <a class="kpi-big" data-attr="href:my_card_url"><strong data-class="mine.tone" data-text="mine.score == null ? '-' : mine.score | number:2"></strong>
+            <span class="comment"><span data-i18n>{LNG_Results in}</span> <span data-text="mine.coverage"></span>%</span></a>
+          <ul class="kpi-list" data-for="item in items">
+            <template>
+              <li><a data-attr="href:item.url"><span translate="no" data-text="item.name"></span><span class="kpi-bar"><i data-class="item.tone" data-style="width: {{item.width}}%"></i></span><b data-text="item.score == null ? '-' : item.score | number:2"></b></a></li>
+            </template>
+          </ul>
+        </div>
+        <p class="comment" data-if="!has_mine" data-i18n>{LNG_You have no KPIs in this cycle}</p>
+        <a class="btn btn-primary icon-new" data-if="can_draft" data-attr="href:my_card_url" data-i18n>{LNG_Set my KPIs}</a>
+        <div data-if="has_unit" class="kpi-unit-line">
+          <a data-attr="href:unit_card_url"><span translate="no" data-text="unit.name"></span> <b data-class="unit.tone" data-text="unit.score == null ? '-' : unit.score | number:2"></b></a>
+        </div>
+      </section>
+    </div>
+    <section data-if="has_worry">
+      <h3 class="icon-warning" data-i18n>{LNG_KPIs below target}</h3>
+      <ul class="kpi-list" data-for="item in worry">
+        <template>
+          <li><a data-attr="href:item.url"><span translate="no"><span data-text="item.name"></span> <small class="comment" data-text="item.owner_name"></small></span><span class="kpi-bar"><i data-class="item.tone" data-style="width: {{item.width}}%"></i></span><b data-text="item.score == null ? '-' : item.score | number:2"></b></a></li>
+        </template>
+      </ul>
+    </section>
+  </div>
+</div>

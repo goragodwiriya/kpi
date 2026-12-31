@@ -1,0 +1,105 @@
+<!-- ตั้ง KPI: 4 ช่องหลัก ที่เหลืออยู่ใน "ตั้งค่าเพิ่ม" · ตัวอย่างคะแนนคิดที่เซิร์ฟเวอร์ด้วยตัวคิดคะแนนตัวเดียวกัน -->
+<form data-form="kpiEdit" action="api/kpi/edit/save" method="post" data-ajax-submit="true" data-validate="true" data-reset="false"
+      data-load-api="api/kpi/edit/get" data-load-query-params="true" data-on-load="initKpiEdit" autocomplete="off">
+  <div class="card-groups">
+    <header>
+      <div>
+        <h1 class="icon-new" data-if="is_new" data-i18n>{LNG_Add KPI}</h1>
+        <h1 class="icon-edit" data-if="!is_new" data-i18n>{LNG_Edit KPI}</h1>
+        <p translate="no" data-text="owner_name"></p>
+      </div>
+      <div><a class="btn icon-arrow-left" data-attr="href:card_url" data-i18n>{LNG_Back}</a></div>
+    </header>
+    <div class="content-body">
+      <p class="message icon-info" data-if="in_use" data-i18n>{LNG_This KPI is in use. Changes to the target, weight or scoring wait for approval, and the score uses the old values until then.}</p>
+      <fieldset>
+        <legend data-i18n>KPI</legend>
+        <div data-if="is_new">
+          <label for="kpi_measure" data-i18n>{LNG_Start from an example}</label>
+          <span class="form-control icon-book"><select id="kpi_measure" name="measure" data-options-key="measure" data-attr="value:measure"></select></span>
+        </div>
+        <div>
+          <label for="kpi_name" data-i18n>{LNG_Name}</label>
+          <span class="form-control icon-edit"><input translate="no" type="text" id="kpi_name" name="name" maxlength="200" required data-attr="value:name"></span>
+        </div>
+        <div class="kpi-columns">
+          <div>
+            <label for="kpi_unit_name" data-i18n>{LNG_Counted in}</label>
+            <span class="form-control icon-number"><input translate="no" type="text" id="kpi_unit_name" name="unit_name" maxlength="30" placeholder="%" data-attr="value:unit_name"></span>
+          </div>
+          <div data-kpi-mode="up down step">
+            <label for="kpi_target" data-i18n>{LNG_Target}</label>
+            <span class="form-control icon-flag"><input type="text" inputmode="decimal" id="kpi_target" name="target" maxlength="20" data-attr="value:target"></span>
+          </div>
+        </div>
+        <div data-if="is_unit">
+          <label for="kpi_resp_id" data-i18n>{LNG_Person responsible}</label>
+          <span class="form-control icon-user"><select id="kpi_resp_id" name="resp_id" data-options-key="resp_id" data-attr="value:resp_id"></select></span>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n>{LNG_Scoring}</legend>
+        <div>
+          <label for="kpi_mode" data-i18n>{LNG_How to score}</label>
+          <span class="form-control icon-list"><select id="kpi_mode" name="mode" data-options-key="mode" data-attr="value:mode"></select></span>
+        </div>
+        <div data-kpi-mode="down">
+          <label for="kpi_worst" data-i18n>{LNG_Worst value (score 0)}</label>
+          <span class="form-control icon-down"><input type="text" inputmode="decimal" id="kpi_worst" name="worst" maxlength="20" data-attr="value:worst"></span>
+          <div class="comment" data-i18n>{LNG_Leave empty to use twice the target}</div>
+        </div>
+        <div class="kpi-columns" data-kpi-mode="range">
+          <div><label for="kpi_low" data-i18n>{LNG_Lowest}</label><span class="form-control icon-down"><input type="text" inputmode="decimal" id="kpi_low" name="low" maxlength="20" data-attr="value:low"></span></div>
+          <div><label for="kpi_high" data-i18n>{LNG_Highest}</label><span class="form-control icon-up"><input type="text" inputmode="decimal" id="kpi_high" name="high" maxlength="20" data-attr="value:high"></span></div>
+        </div>
+        <div data-kpi-mode="levels">
+          <div class="kpi-columns">
+            <div><label for="kpi_levels" data-i18n>{LNG_Value of each level}</label><span class="form-control icon-list"><input type="text" id="kpi_levels" name="levels" maxlength="255" placeholder="60, 70, 80, 90, 100" data-attr="value:levels"></span></div>
+            <div><label for="kpi_scores" data-i18n>{LNG_Score of each level}</label><span class="form-control icon-star1"><input type="text" id="kpi_scores" name="scores" maxlength="255" data-attr="value:scores"></span></div>
+          </div>
+          <label><input type="checkbox" name="smooth" value="1" data-attr="checked:smooth"> <span data-i18n>{LNG_Raise the score in proportion between levels}</span></label>
+        </div>
+        <div class="kpi-try">
+          <label for="kpi_try" data-i18n>{LNG_Try a result}</label>
+          <span class="form-control icon-calculator"><input type="text" inputmode="decimal" id="kpi_try" name="try" maxlength="20"></span>
+          <ul class="kpi-list" id="kpi_preview" aria-live="polite"></ul>
+          <div class="comment" id="kpi_preview_text"></div>
+        </div>
+      </fieldset>
+      <details class="kpi-more">
+        <summary data-i18n>{LNG_More settings}</summary>
+        <fieldset>
+          <div class="kpi-columns">
+            <div><label for="kpi_weight" data-i18n>{LNG_Weight (%)}</label><span class="form-control icon-pie"><input type="text" inputmode="decimal" id="kpi_weight" name="weight" maxlength="6" data-attr="value:weight"></span>
+              <div class="comment" data-if="is_new" data-i18n>{LNG_Leave empty and the system shares the weights so that they add up to 100}</div></div>
+            <div><label for="kpi_category" data-i18n>{LNG_Group}</label><span class="form-control icon-category"><select id="kpi_category" name="category" data-options-key="category" data-attr="value:category"></select></span></div>
+          </div>
+          <div><label for="kpi_parent_id" data-i18n>{LNG_Supports this goal above}</label><span class="form-control icon-link"><select id="kpi_parent_id" name="parent_id" data-options-key="parent_id" data-attr="value:parent_id"></select></span></div>
+          <div class="kpi-columns">
+            <div><label for="kpi_freq" data-i18n>{LNG_How often}</label><span class="form-control icon-calendar"><select id="kpi_freq" name="freq" data-options-key="freq" data-attr="value:freq"></select></span></div>
+            <div><label for="kpi_agg" data-i18n>{LNG_Several periods}</label><span class="form-control icon-calculator"><select id="kpi_agg" name="agg" data-options-key="agg" data-attr="value:agg"></select></span></div>
+          </div>
+          <div><label><input type="checkbox" name="ratio" value="1" data-attr="checked:ratio"> <span data-i18n>{LNG_The result is a percentage: enter both numbers and the system divides}</span></label>
+            <div class="comment" data-i18n>{LNG_Months are added before dividing, because an average of percentages is wrong}</div></div>
+          <div data-kpi-mode="up down">
+            <label><input type="checkbox" name="use_targets" value="1" data-attr="checked:use_targets"> <span data-i18n>{LNG_Set a different target for each period}</span></label>
+            <div class="kpi-periods" id="kpi_targets" data-for="period in periods">
+              <template><label><span translate="no" data-text="period.label"></span><input type="text" inputmode="decimal" maxlength="20" data-attr="name:period.name,value:period.value"></label></template>
+            </div>
+            <div class="comment" id="result_targets"></div>
+          </div>
+          <div><label for="kpi_recorder_id" data-i18n>{LNG_Person who enters the results}</label><span class="form-control icon-write"><select id="kpi_recorder_id" name="recorder_id" data-options-key="recorder_id" data-attr="value:recorder_id"></select></span></div>
+          <div><label for="kpi_definition" data-i18n>{LNG_Definition}</label><span class="form-control icon-file"><textarea translate="no" id="kpi_definition" name="definition" rows="2" maxlength="2000" data-text="definition"></textarea></span></div>
+          <div><label for="kpi_source" data-i18n>{LNG_Where the number comes from}</label><span class="form-control icon-database"><input translate="no" type="text" id="kpi_source" name="source" maxlength="150" data-attr="value:source"></span></div>
+        </fieldset>
+      </details>
+      <input type="hidden" name="id" data-attr="value:id">
+      <input type="hidden" name="cycle" data-attr="value:cycle">
+      <input type="hidden" name="owner" data-attr="value:owner">
+      <fieldset class="submit">
+        <button type="submit" class="btn btn-primary large icon-save" data-i18n>{LNG_Save}</button>
+        <button type="button" class="btn btn-danger icon-delete" data-if="!is_new" data-action="click.prevent:requestApi" data-api-url="api/kpi/edit/remove" data-api-method="post" data-attr="data-param-id:id" data-confirm="{LNG_Remove this KPI?}" data-i18n>{LNG_Remove}</button>
+      </fieldset>
+    </div>
+  </div>
+</form>

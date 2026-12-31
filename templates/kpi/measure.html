@@ -1,0 +1,19 @@
+<form data-form="kpiMeasure" action="api/kpi/library/save" method="post" data-ajax-submit="true" data-validate="true" autocomplete="off">
+  <div><label for="kpi_m_name" data-i18n>{LNG_Name}</label><span class="form-control icon-edit"><input translate="no" type="text" id="kpi_m_name" name="name" maxlength="200" required data-attr="value:name"></span></div>
+  <div><label for="kpi_m_def" data-i18n>{LNG_Definition}</label><span class="form-control icon-file"><textarea translate="no" id="kpi_m_def" name="definition" rows="2" maxlength="2000" data-text="definition"></textarea></span></div>
+  <div class="kpi-columns">
+    <div><label for="kpi_m_field" data-i18n>{LNG_Kind of work}</label><span class="form-control icon-tags"><input translate="no" type="text" id="kpi_m_field" name="field" maxlength="50" data-attr="value:field"></span></div>
+    <div><label for="kpi_m_unit" data-i18n>{LNG_Counted in}</label><span class="form-control icon-number"><input translate="no" type="text" id="kpi_m_unit" name="unit_name" maxlength="30" data-attr="value:unit_name"></span></div>
+  </div>
+  <div class="kpi-columns">
+    <div><label for="kpi_m_mode" data-i18n>{LNG_How to score}</label><span class="form-control icon-list"><select id="kpi_m_mode" name="mode" data-options-key="mode" data-attr="value:mode"></select></span></div>
+    <div><label for="kpi_m_agg" data-i18n>{LNG_Several periods}</label><span class="form-control icon-calculator"><select id="kpi_m_agg" name="agg" data-options-key="agg" data-attr="value:agg"></select></span></div>
+  </div>
+  <div class="kpi-columns">
+    <div><label for="kpi_m_category" data-i18n>{LNG_Group}</label><span class="form-control icon-category"><select id="kpi_m_category" name="category" data-options-key="category" data-attr="value:category"></select></span></div>
+    <div><label for="kpi_m_source" data-i18n>{LNG_Where the number comes from}</label><span class="form-control icon-database"><input translate="no" type="text" id="kpi_m_source" name="source" maxlength="150" data-attr="value:source"></span></div>
+  </div>
+  <div><label><input type="checkbox" name="ratio" value="1" data-attr="checked:ratio"> <span data-i18n>{LNG_The result is a percentage: enter both numbers and the system divides}</span></label></div>
+  <input type="hidden" name="id" data-attr="value:id">
+  <fieldset class="submit"><button type="submit" class="btn btn-primary large icon-save" data-i18n>{LNG_Save}</button></fieldset>
+</form>

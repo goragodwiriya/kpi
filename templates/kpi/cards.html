@@ -1,0 +1,22 @@
+<div class="card-groups" data-component="api" data-endpoint="api/kpi/cards/get" data-url-params="true" data-url-params-fields="cycle" data-cache="false">
+  <header>
+    <div>
+      <h1 class="icon-list" data-i18n>{LNG_All KPIs}</h1>
+      <p data-i18n>{LNG_Units and people whose KPIs you can see}</p>
+    </div>
+    <div data-if="has_cycle"><label class="kpi-pick"><span data-i18n>{LNG_Cycle}</span> <select data-kpi-param="cycle" data-for="o in options.cycle"><template><option data-attr="value:o.value,selected:o.value == cycle_id" data-text="o.text"></option></template></select></label></div>
+  </header>
+  <div class="content-body">
+    <p class="message icon-info" data-if="!sections.length"><span data-i18n>{LNG_There is nothing to show yet}</span> <a data-if="can_manage" href="/kpi-units" data-i18n>{LNG_Add units and heads}</a></p>
+    <div data-for="section in sections">
+      <template>
+        <ul class="kpi-list cards" data-class="section.depth" data-for="row in section.rows">
+          <template>
+            <li data-class="unit:row.is_unit"><a data-attr="href:row.url"><span translate="no" data-text="row.name"></span><span class="kpi-bar"><i data-class="row.tone" data-style="width: {{row.width}}%"></i></span><b data-text="row.score == null ? '-' : row.score | number:2"></b>
+              <small class="comment"><span data-if="row.count > 0"><span data-text="row.count"></span> KPI</span> <span class="kpi-tag" data-if="row.state_text" data-class="row.state" data-text="row.state_text"></span><span class="kpi-tag low" data-if="row.missing > 0"><span data-i18n>{LNG_Not sent}</span> <span data-text="row.missing"></span></span></small></a></li>
+          </template>
+        </ul>
+      </template>
+    </div>
+  </div>
+</div>

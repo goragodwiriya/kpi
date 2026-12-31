@@ -1,0 +1,32 @@
+<form data-form="kpiRate" action="api/kpi/rate/save" method="post" data-ajax-submit="true" data-reset="false" data-load-api="api/kpi/rate/get" data-load-query-params="true" autocomplete="off">
+  <div class="card-groups">
+    <header>
+      <div><h1 class="icon-write"><span data-if="is_self" data-i18n>{LNG_Review yourself}</span><span data-if="!is_self" translate="no" data-text="name"></span></h1>
+        <p><span data-if="position" translate="no" data-text="position + ' · '"></span><span data-text="relation"></span> · <span translate="no" data-text="cycle_name"></span></p></div>
+      <div><a class="btn icon-arrow-left" data-attr="href:back_url" data-i18n>{LNG_Back}</a></div>
+    </header>
+    <div class="content-body">
+      <p class="message icon-shield" data-if="anonymous"><span data-i18n>{LNG_Your name does not show with your answers. They show only when enough people answered. Lowest number of people:}</span> <span data-text="anon_min"></span></p>
+      <p class="message icon-info" data-if="!open" data-i18n>{LNG_360 reviews are not open}</p>
+      <div data-for="item in items">
+        <template>
+          <fieldset class="kpi-rate">
+            <legend translate="no" data-text="item.name"></legend>
+            <p class="comment" translate="no" data-if="item.definition" data-text="item.definition"></p>
+            <div class="kpi-levels" data-for="choice in item.choices">
+              <template><label><input type="radio" data-attr="id:choice.id,name:choice.name,value:choice.value,checked:choice.checked"> <b data-text="choice.value"></b> <span data-text="choice.text"></span></label></template>
+            </div>
+            <label class="kpi-skip" data-if="!is_self"><input type="radio" value="0" data-attr="id:item.skip_id,name:item.skip_name,checked:item.skipped"> <span data-i18n>{LNG_I have not seen enough to judge}</span></label>
+          </fieldset>
+        </template>
+      </div>
+      <fieldset>
+        <div><label for="kpi_strength" data-i18n>{LNG_What this person does well}</label><span class="form-control icon-like"><textarea id="kpi_strength" name="strength" rows="3" maxlength="2000" data-text="strength"></textarea></span></div>
+        <div><label for="kpi_improve" data-i18n>{LNG_What this person could improve}</label><span class="form-control icon-tip"><textarea id="kpi_improve" name="improve" rows="3" maxlength="2000" data-text="improve"></textarea></span>
+          <div class="comment" data-if="anonymous" data-i18n>{LNG_Avoid details that would tell who you are}</div></div>
+      </fieldset>
+      <input type="hidden" name="id" data-attr="value:id">
+      <fieldset class="submit" data-if="open"><button type="submit" class="btn btn-success large icon-send" data-i18n>{LNG_Send review}</button> <span class="comment" data-if="done" data-i18n>{LNG_Already sent. You can change it until the reviews end.}</span></fieldset>
+    </div>
+  </div>
+</form>

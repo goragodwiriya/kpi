@@ -1,0 +1,8 @@
+<form data-form="kpiUnit" action="api/kpi/unit/save" method="post" data-ajax-submit="true" data-validate="true" autocomplete="off">
+  <div><label for="kpi_u_name" data-i18n>{LNG_Name}</label><span class="form-control icon-office"><input translate="no" type="text" id="kpi_u_name" name="name" maxlength="150" required data-attr="value:name"></span></div>
+  <div><label for="kpi_u_parent" data-i18n>{LNG_Under}</label><span class="form-control icon-category"><select id="kpi_u_parent" name="parent_id" data-options-key="parent_id" data-attr="value:parent_id"></select></span></div>
+  <div><label for="kpi_u_head" data-i18n>{LNG_Head}</label><span class="form-control icon-user"><select id="kpi_u_head" name="head_id" data-options-key="head_id" data-attr="value:head_id"></select></span><div class="comment" data-i18n>{LNG_Only people already in a unit are listed}</div></div>
+  <div><label for="kpi_u_sort" data-i18n>{LNG_Display order}</label><span class="form-control icon-listnumber"><input type="number" id="kpi_u_sort" name="sort_order" min="0" max="9999" data-attr="value:sort_order"></span></div>
+  <input type="hidden" name="id" data-attr="value:id">
+  <fieldset class="submit"><button type="submit" class="btn btn-primary large icon-save" data-i18n>{LNG_Save}</button></fieldset>
+</form>

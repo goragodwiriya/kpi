@@ -1,0 +1,41 @@
+<div class="card-groups" data-component="api" data-endpoint="api/kpi/review/get" data-url-params="true" data-url-params-fields="cycle" data-cache="false">
+  <header>
+    <div>
+      <h1 class="icon-valid" data-i18n>{LNG_Review results}</h1>
+      <p data-i18n>{LNG_A result counts toward the score only after it passes}</p>
+    </div>
+    <div><label class="kpi-pick"><span data-i18n>{LNG_Cycle}</span> <select data-kpi-param="cycle" data-for="o in options.cycle"><template><option data-attr="value:o.value,selected:o.value == cycle_id" data-text="o.text"></option></template></select></label></div>
+  </header>
+  <div class="content-body">
+    <p class="message icon-valid" data-if="empty" data-i18n>{LNG_Nothing is waiting for you}</p>
+    <div data-if="cards.length">
+      <h3 class="icon-flag" data-i18n>{LNG_Targets to approve}</h3>
+      <ul class="kpi-list" data-for="card in cards">
+        <template><li><a data-attr="href:card.url"><span translate="no" data-text="card.name"></span><span></span><b><span data-text="card.count"></span> KPI</b></a></li></template>
+      </ul>
+    </div>
+    <h3 class="icon-send" data-if="results.length" data-i18n>{LNG_Results to review}</h3>
+    <div class="kpi-reviews" data-for="row in results">
+      <template>
+        <article class="kpi-box">
+          <header><a translate="no" data-attr="href:row.item_url" data-text="row.name"></a><span class="comment"><span translate="no" data-text="row.owner_name"></span> · <span translate="no" data-text="row.period"></span></span></header>
+          <div class="kpi-summary">
+            <div><strong translate="no" data-text="row.result"></strong><span data-i18n>{LNG_Result}</span></div>
+            <div><strong translate="no" data-text="row.target"></strong><span data-i18n>{LNG_Target of the period}</span></div>
+            <div data-if="row.before"><strong translate="no" data-text="row.before"></strong><span><span data-i18n>{LNG_Period before}</span><span data-if="row.change != null" data-class="low:row.jump"> (<span data-text="(row.change > 0 ? '+' : '') + row.change + '%'"></span>)</span></span></div>
+            <div><strong class="kpi-score" data-class="row.tone" data-text="row.score == null ? '-' : row.score | number:2"></strong><span data-i18n>{LNG_Score of the period}</span></div>
+          </div>
+          <p class="kpi-reason" data-if="row.jump" data-i18n>{LNG_Very different from the period before. Check the evidence first.}</p>
+          <p class="pre-line" translate="no" data-if="row.note" data-text="row.note"></p>
+          <div data-for="file in row.files"><template><a class="icon-clip" translate="no" download data-attr="href:file.url" data-text="file.name + ' (' + file.size + ')'"></a></template></div>
+          <p class="comment" data-if="!row.files.length" data-i18n>{LNG_No evidence attached}</p>
+          <footer>
+            <button type="button" class="btn btn-success icon-valid" data-action="click.prevent:requestApi" data-api-url="api/kpi/item/pass" data-api-method="post" data-attr="data-param-id:row.id,data-param-seen:row.submitted_at" data-i18n>{LNG_Pass}</button>
+            <button type="button" class="btn btn-warning icon-undo" data-action="click.prevent:requestApi" data-api-url="api/kpi/item/reason" data-api-method="get" data-attr="data-param-id:row.id" data-i18n>{LNG_Return}</button>
+            <span class="comment"><span data-i18n>{LNG_Sent by}</span> <span translate="no" data-text="row.by"></span> · <span data-text="row.submitted_at | datetime"></span></span>
+          </footer>
+        </article>
+      </template>
+    </div>
+  </div>
+</div>
