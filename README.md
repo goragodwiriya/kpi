@@ -3,6 +3,10 @@
 ระบบบริหารผลงานด้วย KPI และประเมิน 360 องศา สำหรับหน่วยงานราชการ องค์กรปกครองส่วนท้องถิ่น และบริษัท
 สร้างบน adminframework (Kotchasan + Now.js) โค้ดของระบบทั้งหมดอยู่ใน `modules/kpi` และ `templates/kpi`
 
+**[ดูหน้าแนะนำระบบ](https://goragodwiriya.github.io/kpi/)** · [ดาวน์โหลด ZIP](https://github.com/goragodwiriya/kpi/archive/refs/heads/main.zip) · [แจ้งปัญหา](https://github.com/goragodwiriya/kpi/issues)
+
+![หน้าผลของฉัน แสดงคะแนนรวม เกรด และคะแนนของ KPI แต่ละตัว](docs/img/result1.webp)
+
 ## ทำอะไรได้
 
 - **ตั้งเป้า:** KPI ของหน่วยงานและรายบุคคล เริ่มจากคลังตัวอย่างได้ น้ำหนักรวม 100 หัวหน้าอนุมัติก่อนใช้ แก้เป้าระหว่างรอบต้องขออนุมัติใหม่
@@ -35,3 +39,9 @@ php install/cli-language.php       # คำแปลไทยครบทุก�
 php install/cli-testdb.php         # ติดตั้งใหม่ และปรับรุ่นจากฐานเก่าแบบต่าง ๆ
 php install/cli-testdrivers.php    # ติดตั้งและเรียก API บนทุกฐานข้อมูลที่มีในเครื่อง
 ```
+
+หน้าแนะนำระบบอยู่ใน `docs/` เผยแพร่ด้วย GitHub Pages และไม่รวมอยู่ในไฟล์ ZIP ที่ใช้ติดตั้ง
+
+## สัญญาอนุญาต
+
+[MIT](LICENSE) © Goragod Wiriya · ไลบรารีและฟอนต์ที่รวมมาด้วยใช้สัญญาอนุญาตของตัวเอง ได้แก่ PHPMailer (LGPL 2.1) และฟอนต์ Kanit กับ Sarabun (SIL OFL 1.1)

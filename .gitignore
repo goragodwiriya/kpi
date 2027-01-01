@@ -58,7 +58,8 @@ ehthumbs.db
 Desktop.ini
 
 # Exclude non-core files and directories
-docs/
+# docs/ is the GitHub Pages site; the promo sources stay local
+/docs/promo/
 /settings/
 /datas/
 /data/

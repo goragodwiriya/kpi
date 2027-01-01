@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KPI ระบบบริหารผลงานและประเมิน 360 องศา</title>
+<meta name="description" content="ระบบบริหารผลงานด้วย KPI และประเมิน 360 องศา โอเพนซอร์ส สัญญาอนุญาต MIT ติดตั้งบนเซิร์ฟเวอร์ของคุณเอง ใช้ PHP กับ MySQL, PostgreSQL หรือ SQLite">
+<link rel="canonical" href="https://goragodwiriya.github.io/kpi/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="th_TH">
+<meta property="og:url" content="https://goragodwiriya.github.io/kpi/">
+<meta property="og:title" content="KPI ระบบบริหารผลงานและประเมิน 360 องศา">
+<meta property="og:description" content="ตั้งเป้า ส่งผล ตรวจผล ประเมิน 360 องศา และสรุปเกรดในระบบเดียว โอเพนซอร์ส ติดตั้งบนเซิร์ฟเวอร์ของคุณเอง">
+<meta property="og:image" content="https://goragodwiriya.github.io/kpi/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg">
+<link rel="preload" href="fonts/kanit-thai-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band top">
+  <a class="logo" href="#top"><svg viewBox="0 0 120 120" width="34" height="34" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" aria-hidden="true"><circle cx="60" cy="60" r="45"/><path d="M60 28v32h24"/></svg>KPI</a>
+  <nav aria-label="เมนูหลัก"><a href="#flow">ขั้นตอน</a><a href="#score">การให้คะแนน</a><a href="#reports">รายงาน</a><a href="#install">ติดตั้ง</a><a href="https://github.com/goragodwiriya/kpi">GitHub</a></nav>
+</header>
+
+<main id="top">
+<section class="band hero">
+  <div class="say">
+    <h1>ตั้งเป้า ตรวจผล และประเมิน 360&nbsp;องศา ในระบบเดียว</h1>
+    <p>ระบบบริหารผลงานสำหรับหน่วยงานราชการ องค์กรปกครองส่วนท้องถิ่น และบริษัท ติดตั้งบนเซิร์ฟเวอร์ของคุณเอง ใช้ฟรีตามสัญญาอนุญาต MIT</p>
+    <p class="act"><a class="btn" href="https://github.com/goragodwiriya/kpi/archive/refs/heads/main.zip">ดาวน์โหลด ZIP</a><a class="btn line" href="https://github.com/goragodwiriya/kpi">ดูซอร์สโค้ด</a></p>
+  </div>
+  <img class="shot" src="img/result1.webp" width="1440" height="900" alt="หน้าผลของฉัน แสดงคะแนนรวม 75.86 เกรด C คะแนน KPI 84.45 และสมรรถนะ 55.80 พร้อมคะแนนของ KPI แต่ละตัว" fetchpriority="high">
+</section>
+
+<section class="band" id="flow">
+  <h2>หนึ่งรอบประเมิน ตั้งแต่เป้าหมายจนถึงเกรด</h2>
+  <ol class="flow">
+    <li><div><h3>ตั้งเป้า แล้วให้หัวหน้าอนุมัติ</h3><p>ตั้ง KPI ได้ทั้งของหน่วยงานและรายบุคคล เริ่มจากคลังตัวอย่างได้ น้ำหนักรวม 100 แก้เป้าระหว่างรอบต้องขออนุมัติใหม่</p></div><img src="img/card-u2.webp" width="1140" height="720" loading="lazy" alt="KPI ของฝ่ายขาย 4 ตัว พร้อมเป้าหมาย ผลสะสม น้ำหนัก และคะแนน"></li>
+    <li><div><h3>ส่งผลตามงวด พร้อมหลักฐาน</h3><p>ส่งรายเดือน ทุก 3 เดือน ทุก 6 เดือน หรือปีละครั้ง แนบไฟล์หลักฐานได้ มีหลาย KPI ก็ส่งพร้อมกันด้วย Excel</p></div><img src="img/item.webp" width="1140" height="720" loading="lazy" alt="แบบฟอร์มส่งผลของ KPI เวลาตอบลูกค้าครั้งแรก พร้อมช่องแนบหลักฐาน"></li>
+    <li><div><h3>หัวหน้าตรวจ ผ่านหรือส่งกลับ</h3><p>คะแนนนับเมื่อหัวหน้าตรวจผ่านแล้วเท่านั้น ไม่มีใครตรวจงานของตัวเอง และตั้งผู้ทำแทนในช่วงที่หัวหน้าไม่อยู่ได้</p></div><img src="img/review.webp" width="1140" height="720" loading="lazy" alt="หน้าตรวจผล แสดงผล เป้าหมายของงวด คะแนน และปุ่มผ่านกับส่งกลับ"></li>
+    <li><div><h3>ประเมิน 360 องศาโดยไม่เปิดเผยชื่อ</h3><p>ประเมินโดยตนเอง หัวหน้า เพื่อนร่วมงาน และผู้ใต้บังคับบัญชา กลุ่มเพื่อนร่วมงานหรือผู้ใต้บังคับบัญชาที่ตอบไม่ถึงขั้นต่ำ (ค่าตั้งต้น 3 คน) จะไม่แสดงแยกกลุ่ม และไม่มีหน้าไหนในระบบบอกว่าใครให้คะแนนเท่าไร</p></div><img src="img/rate.webp" width="1140" height="720" loading="lazy" alt="แบบประเมินสมรรถนะ 5 ระดับ พร้อมข้อความว่าชื่อของผู้ประเมินไม่แสดงคู่กับคำตอบ"></li>
+    <li><div><h3>สรุปคะแนนและประกาศผล</h3><p>รวม KPI กับสมรรถนะตามน้ำหนัก ตัดเกรด ปรับเทียบคะแนนพร้อมเหตุผล แล้วประกาศผล พนักงานรับทราบหรืออุทธรณ์ได้ และทำแผนพัฒนารายบุคคลต่อ</p></div><img src="img/report.webp" width="1140" height="720" loading="lazy" alt="รายงานภาพรวม แสดงคะแนนองค์กรและคะแนนของแต่ละฝ่าย"></li>
+  </ol>
+</section>
+
+<section class="band blue" id="score">
+  <div class="calc">
+    <div>
+      <h2>ให้คะแนนได้ 5 วิธี</h2>
+      <p>เลือกวิธีแล้วเลื่อนผลเพื่อดูคะแนน สูตรเดียวกับที่ระบบใช้ โดยตั้งเพดานไว้ที่ 100 คะแนน</p>
+      <div class="modes" id="modes" role="group" aria-label="วิธีให้คะแนน"></div>
+    </div>
+    <div class="panel">
+      <p class="name" id="name"></p>
+      <p class="rule" id="rule"></p>
+      <label for="val">ผลที่ทำได้ <output id="shown" for="val"></output></label>
+      <input type="range" id="val">
+      <p class="score"><strong id="pts"></strong> คะแนน</p>
+      <div class="bar"><i id="fill"></i></div>
+      <noscript>เปิด JavaScript เพื่อทดลองคิดคะแนน</noscript>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="video">
+  <h2>ดูระบบทำงานจริงใน 81 วินาที</h2>
+  <video controls preload="none" poster="img/poster.webp" width="1280" height="720" src="img/kpi-promo.mp4">เบราว์เซอร์นี้เล่นวิดีโอไม่ได้ <a href="img/kpi-promo.mp4">ดาวน์โหลดวิดีโอ</a></video>
+</section>
+
+<section class="band tint" id="reports">
+  <h2>รายงาน 11 แบบ แต่ละแบบตอบหนึ่งคำถาม</h2>
+  <p class="lead">ดูบนจอ ส่งออก Excel และ CSV หรือพิมพ์ได้ทุกแบบ มีใบสรุปผลรายบุคคลขนาด A4 พร้อมช่องลงนาม</p>
+  <dl class="reports">
+    <div><dt>ภาพรวม</dt><dd>จะถึงเป้าหมายไหม และอะไรเสี่ยง</dd></div>
+    <div><dt>ผลของหน่วยงาน</dt><dd>แต่ละหน่วยงานเป็นอย่างไร มาจาก KPI ตัวไหน</dd></div>
+    <div><dt>คะแนนรายบุคคล</dt><dd>แต่ละคนได้คะแนนและเกรดเท่าไร</dd></div>
+    <div><dt>ผลรายงวด</dt><dd>KPI แต่ละตัวขยับอย่างไรในแต่ละงวด</dd></div>
+    <div><dt>เทียบหน่วยงาน</dt><dd>หน่วยงานไหนทำได้ดีหรือไม่ดี ในเดือนใด</dd></div>
+    <div><dt>ต่ำกว่าเป้า</dt><dd>อะไรไม่ถึงเป้า ใครแก้ และเมื่อไร</dd></div>
+    <div><dt>ความคืบหน้าการส่งผล</dt><dd>ใครยังไม่ส่งผล และมีอะไรรอตรวจ</dd></div>
+    <div><dt>ความครบถ้วนของเป้าหมาย</dt><dd>ใครน้ำหนักไม่ครบ 100 และเป้าหมายไหนไม่มีคนรับ</dd></div>
+    <div><dt>การกระจายเกรด</dt><dd>เกรดกระจายอย่างไร อยู่ในโควตาหรือไม่</dd></div>
+    <div><dt>ผล 360 องศาแยกกลุ่ม</dt><dd>ใครมองตนเองต่างจากที่คนอื่นมอง</dd></div>
+    <div><dt>เทียบระหว่างรอบ</dt><dd>แต่ละหน่วยงานดีขึ้นหรือแย่ลงจากรอบก่อน</dd></div>
+  </dl>
+</section>
+
+<section class="band" id="install">
+  <h2>ติดตั้งบนเซิร์ฟเวอร์ของคุณเอง</h2>
+  <div class="two">
+    <ol class="steps">
+      <li>วางไฟล์ทั้งหมดบนเว็บเซิร์ฟเวอร์ ให้โฟลเดอร์ <code>settings/</code> และ <code>datas/</code> เขียนได้</li>
+      <li>เปิด <code>https://โดเมน/install/</code> แล้วทำตามขั้นตอน จากนั้นลบโฟลเดอร์ <code>install/</code></li>
+      <li>เข้าระบบ เปิดเมนู KPI แล้วเลือกว่าใช้กับองค์กรแบบไหน ระบบตั้งรอบ เกรด และเกณฑ์ให้</li>
+      <li>เพิ่มหน่วยงานและคน ทีละคนหรือนำเข้าจาก Excel</li>
+    </ol>
+    <div>
+      <h3>สิ่งที่ต้องมี</h3>
+      <ul>
+        <li>PHP 7.4 ขึ้นไป พร้อมส่วนขยาย mbstring, zlib, xml, gd และ curl</li>
+        <li>MySQL / MariaDB, PostgreSQL หรือ SQLite</li>
+        <li>Apache ที่เปิด mod_rewrite หรือ nginx</li>
+      </ul>
+      <h3>อยากลองก่อน</h3>
+      <p>เลือก “ติดตั้งข้อมูลตัวอย่าง” ในตัวติดตั้ง จะได้บริษัทตัวอย่าง 6 หน่วยงาน พนักงาน 24 คน และผลประเมิน 2 รอบ บัญชีตัวอย่างมีรหัสผ่านที่เปิดเผยอยู่ใน README จึงห้ามใช้กับระบบจริง</p>
+    </div>
+  </div>
+  <p class="act"><a class="btn" href="https://github.com/goragodwiriya/kpi#readme">อ่านวิธีติดตั้งฉบับเต็ม</a></p>
+</section>
+</main>
+
+<footer class="band">
+  <p>สร้างด้วย <a href="https://kotchasan.com">Kotchasan</a> และ <a href="https://nowjs.net">Now.js</a> · สัญญาอนุญาต <a href="https://github.com/goragodwiriya/kpi/blob/main/LICENSE">MIT</a> · <a href="https://github.com/goragodwiriya/kpi/issues">แจ้งปัญหา</a></p>
+  <p>ชื่อคนและบริษัทในภาพเป็นข้อมูลตัวอย่าง</p>
+</footer>
+<script src="score.js"></script>
+</body>
+</html>
