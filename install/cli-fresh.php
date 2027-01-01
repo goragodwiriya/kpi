@@ -15,13 +15,14 @@
  *   --password=<pass>    รหัสผ่านของผู้ดูแลสูงสุด (ค่าเริ่มต้น admin)
  *   --config=<file>      เขียนไฟล์ค่ากำหนดของฐานนี้ไว้ (ต้องใช้คู่กับ cli-upgrade --config=)
  *   --no-admin           สร้างแต่ตาราง ไม่สร้างผู้ดูแลและไม่นำเข้าภาษา (ไว้เทียบสคีมาล้วน ๆ)
+ *   --sample             ติดตั้งข้อมูลตัวอย่างของโมดูล KPI (เหมือนติ๊กในตัวติดตั้ง)
  */
 if (PHP_SAPI !== 'cli') {
     exit('CLI only');
 }
 
 $params = [];
-$options = ['admin' => 'admin@localhost', 'password' => 'admin', 'config' => '', 'no-admin' => false];
+$options = ['admin' => 'admin@localhost', 'password' => 'admin', 'config' => '', 'no-admin' => false, 'sample' => false];
 foreach (array_slice($argv, 1) as $arg) {
     if (preg_match('/^--([a-z-]+)(?:=(.*))?$/', $arg, $match)) {
         if (!array_key_exists($match[1], $options)) {
@@ -36,7 +37,7 @@ foreach (array_slice($argv, 1) as $arg) {
 $dbname = isset($params[0]) ? $params[0] : '';
 $prefix = isset($params[1]) ? $params[1] : 'app';
 if ($dbname === '') {
-    fwrite(STDERR, "ใช้: php install/cli-fresh.php <dbname> [prefix] [--admin= --password= --config= --no-admin]\n");
+    fwrite(STDERR, "ใช้: php install/cli-fresh.php <dbname> [prefix] [--admin= --password= --config= --no-admin --sample]\n");
     exit(1);
 }
 
@@ -86,6 +87,15 @@ echo '  ผู้ดูแลสูงสุด '.$options['admin'].' / '.$optio
 // นำเข้าภาษา (language.php ต้องการ $db, $db_config['prefix'] และ $content)
 $content = [];
 include ROOT_PATH.'install/language.php';
+
+// ข้อมูลตัวอย่างของโมดูล KPI (เหมือนติ๊ก "ติดตั้งข้อมูลตัวอย่าง" ในตัวติดตั้ง)
+if ($options['sample'] === true) {
+    include_once ROOT_PATH.'modules/kpi/install/sample.php';
+    $sample = kpiInstallSample($db, $prefix, $password_key);
+    echo is_array($sample)
+        ? '  ข้อมูลตัวอย่าง KPI: '.$sample['unit'].' หน่วยงาน, '.$sample['member'].' พนักงาน, '.$sample['item'].' เป้าหมาย, '.$sample['period'].' ผลรายงวด, '.$sample['rater'].' แบบประเมิน 360 องศา'."\n"
+        : "  ข้ามข้อมูลตัวอย่าง KPI (มีข้อมูลอยู่แล้วหรือไฟล์ไม่ครบ)\n";
+}
 
 // บันทึกรุ่นลงฐานข้อมูลของไซต์เอง เหมือนที่ตัวปรับรุ่นทำ
 include_once ROOT_PATH.'install/preflight.php';

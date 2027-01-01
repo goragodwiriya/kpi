@@ -55,6 +55,12 @@ if (defined('ROOT_PATH')) {
         echo '<p class=comment>ชื่อฐานข้อมูลที่ใช้ในการติดตั้งโปรแกรม ถ้ายังไม่มี ตัวติดตั้งจะสร้างให้ (ผู้ใช้ต้องมีสิทธิ์สร้างฐานข้อมูล)</p>';
         echo '<p class=item><label for=prefix>คำนำหน้าตาราง</label><span class="form-control icon-table"><input type=text size=50 id=prefix name=prefix value="'.htmlspecialchars($prefix, ENT_QUOTES).'"></span></p>';
         echo '<p class=comment>ใช้สำหรับแยกฐานข้อมูลที่กำลังจะติดตั้งออกจากฐานข้อมูลอื่นๆ หากมีการติดตั้งข้อมูลอื่นๆร่วมกันบนฐานข้อมูลนี้</p>';
+        $sample = isset($_SESSION['sample_data']) ? (bool) $_SESSION['sample_data'] : true;
+        echo '<p class=item><label class="item" for=sample_data>';
+        echo '<input type=checkbox id=sample_data name=sample_data value=1'.($sample ? ' checked' : '').'> ';
+        echo 'ติดตั้งข้อมูลตัวอย่าง</label></p>';
+        echo '<p class=comment>สร้างบริษัทตัวอย่าง 6 หน่วยงาน พนักงาน 24 คน เป้าหมาย KPI ผลรายงวด 360 องศา และผลประเมิน 2 รอบ '
+            .'พร้อมบัญชีทดลองทุกคนใช้รหัสผ่าน <em>KpiDemo2026</em> — ใช้สำหรับทดลองเท่านั้น ควรลบข้อมูลตัวอย่างออกก่อนใช้งานจริง</p>';
         echo '<input type=hidden name=step value=4>';
         echo '<p class="submit"><button class="btn large btn-primary" type=submit>ติดตั้ง</button></p>';
         echo '</form>';

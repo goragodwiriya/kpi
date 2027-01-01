@@ -20,6 +20,8 @@ if (defined('ROOT_PATH')) {
     $_SESSION['db_port'] = preg_replace('/[^0-9]+/', '', $_POST['db_port']);
     $_SESSION['db_name'] = preg_replace('/[^a-zA-Z0-9_]+/', '', $_POST['db_name']);
     $_SESSION['prefix'] = preg_replace('/[^a-zA-Z0-9_]+/', '', $_POST['prefix']);
+    // ติดตั้งข้อมูลตัวอย่างของโมดูล KPI (ติ๊กใน step3) — ส่งต่อผ่านฟอร์มยืนยันติดตั้งทับด้วย
+    $_SESSION['sample_data'] = !empty($_POST['sample_data']);
     $content = [];
     $error = false;
     // Database Class
@@ -94,6 +96,9 @@ if (defined('ROOT_PATH')) {
             foreach (['dbdriver', 'db_username', 'db_password', 'db_server', 'db_port', 'db_name', 'prefix'] as $_f) {
                 echo '<input type=hidden name="'.$_f.'" value="'.htmlspecialchars($_SESSION[$_f], ENT_QUOTES).'">';
             }
+            if (!empty($_SESSION['sample_data'])) {
+                echo '<input type=hidden name=sample_data value=1>';
+            }
             echo '<p class="submit"><a href="index.php?step=3" class="btn large btn-primary">ย้อนกลับไปแก้คำนำหน้าตาราง</a> ';
             echo '<button type=submit name=confirm_overwrite value=1 class="btn large btn-danger">ยืนยันติดตั้งใหม่ทับ</button></p>';
             echo '</form>';
@@ -160,6 +165,22 @@ if (defined('ROOT_PATH')) {
         } catch (\PDOException $ex) {
             $error = true;
             $content[] = '<li class="incorrect">นำเข้าภาษาไม่สำเร็จ: '.htmlspecialchars($ex->getMessage(), ENT_QUOTES).'</li>';
+        }
+    }
+    if (!$error && !empty($_SESSION['sample_data'])) {
+        // ข้อมูลตัวอย่างของโมดูล KPI — ติดตั้งเฉพาะเมื่อเลือกไว้ตอนติดตั้ง และฐานยังไม่มีข้อมูล KPI
+        try {
+            include_once ROOT_PATH.'modules/kpi/install/sample.php';
+            $sample = kpiInstallSample($db, $_SESSION['prefix'], $password_key);
+            if (is_array($sample)) {
+                $content[] = '<li class="correct">ติดตั้งข้อมูลตัวอย่าง KPI สำเร็จ: '.$sample['unit'].' หน่วยงาน, '.$sample['member'].' พนักงาน, '.$sample['item'].' เป้าหมาย, '.$sample['period'].' ผลรายงวด, '.$sample['rater'].' แบบประเมิน 360 องศา</li>';
+                $content[] = '<li class="warning">บัญชีทดลองทุกคนใช้รหัสผ่าน <em>KpiDemo2026</em> (เช่น sales, service, sales1) — ใช้สำหรับทดลองเท่านั้น ควรลบข้อมูลตัวอย่างออกก่อนใช้งานจริง</li>';
+            } else {
+                $content[] = '<li class="warning">ข้ามการติดตั้งข้อมูลตัวอย่าง เพราะฐานข้อมูลมีข้อมูล KPI อยู่แล้ว หรือไฟล์ข้อมูลตัวอย่างไม่ครบ</li>';
+            }
+        } catch (\PDOException $ex) {
+            $error = true;
+            $content[] = '<li class="incorrect">ติดตั้งข้อมูลตัวอย่างไม่สำเร็จ: '.htmlspecialchars($ex->getMessage(), ENT_QUOTES).'</li>';
         }
     }
     if (!$error) {
